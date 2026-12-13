@@ -17,6 +17,10 @@ Mid-market companies run their core business on Java systems written 10 to 20 ye
 
 Each step is measured on open-source benchmark apps (JPetStore, Spring PetClinic, DayTrader, AcmeAir, Plants by WebSphere) and compared with existing tools.
 
+## Docs
+
+- [Problem statement](docs/problem-statement.md)
+
 ## Progress
 
 Work is tracked in this repo's issues and milestones. Time spent is logged as comments on each issue.
