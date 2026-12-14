@@ -21,10 +21,7 @@ Each step is measured on open-source benchmark apps (JPetStore, Spring PetClinic
 
 - [Problem statement](docs/problem-statement.md)
 - [Current tools](docs/current-tools.md)
-
-## Progress
-
-Work is tracked in this repo's issues and milestones. Time spent is logged as comments on each issue.
+- [Market research](docs/market-research.md)
 
 ## License
 
