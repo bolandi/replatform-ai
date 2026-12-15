@@ -31,7 +31,8 @@ jobs:
             | python3 .github/scripts/hours_log.py "$OWNER" > hours-log.md
       - name: Update the issue
         run: |
-          number=$(gh issue list --state all --app github-actions --limit 100 --json number,title \
+          # Not "gh issue list --app": it uses search, which misses issues created moments ago.
+          number=$(gh api "repos/$GH_REPO/issues?state=all&creator=github-actions%5Bbot%5D&per_page=100" \
             --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")
           if [ -z "$number" ]; then
             gh issue create --title "$TITLE" --body-file hours-log.md
