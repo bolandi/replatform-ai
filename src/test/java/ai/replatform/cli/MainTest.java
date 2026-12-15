@@ -1,0 +1,65 @@
+package ai.replatform.cli;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class MainTest {
+
+    private final ByteArrayOutputStream out = new ByteArrayOutputStream();
+    private final ByteArrayOutputStream err = new ByteArrayOutputStream();
+
+    @Test
+    void helpListsEveryCommand() {
+        assertEquals(Main.OK, run("--help"));
+        for (Command command : Command.values()) {
+            assertTrue(text(out).contains(command.label), () -> command.label + " missing from:\n" + text(out));
+        }
+        assertEquals("", text(err));
+    }
+
+    @Test
+    void versionIsPrinted() {
+        assertEquals(Main.OK, run("--version"));
+        assertTrue(text(out).startsWith("replatform "));
+    }
+
+    @Test
+    void noArgumentsPrintsUsageAsAnError() {
+        assertEquals(Main.USAGE_ERROR, run());
+        assertTrue(text(err).startsWith("Usage:"));
+        assertEquals("", text(out));
+    }
+
+    @Test
+    void unknownCommandIsNamedInTheError() {
+        assertEquals(Main.USAGE_ERROR, run("scna"));
+        assertTrue(text(err).startsWith("Unknown command: scna"));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Command.class)
+    void unfinishedCommandsSaySo(Command command) {
+        assertEquals(Main.NOT_IMPLEMENTED, run(command.label));
+        assertTrue(text(err).contains(command.label + " is not implemented yet"));
+    }
+
+    private int run(String... args) {
+        return Main.run(print(out), print(err), args);
+    }
+
+    private static PrintStream print(ByteArrayOutputStream bytes) {
+        return new PrintStream(bytes, true, StandardCharsets.UTF_8);
+    }
+
+    private static String text(ByteArrayOutputStream bytes) {
+        return bytes.toString(StandardCharsets.UTF_8);
+    }
+}
