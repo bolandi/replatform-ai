@@ -15,7 +15,23 @@ Mid-market companies run their core business on Java systems written 10 to 20 ye
 3. **Lock:** generate tests that record what that module does today.
 4. **Prove:** after the move, check the new service gives the same answers as the old code.
 
-Each step is measured on open-source benchmark apps (JPetStore, Spring PetClinic, DayTrader, AcmeAir, Plants by WebSphere) and compared with existing tools.
+Each step is measured on open-source benchmark apps (JPetStore, Spring PetClinic, DayTrader, Plants by WebSphere) and compared with existing tools.
+
+## Build
+
+Needs Java 21.
+
+```
+./mvnw verify
+java -jar target/replatform.jar --help
+```
+
+To fetch and build the benchmark apps into `testbed/apps/` (also needs Git and Maven):
+
+```
+testbed/fetch.sh
+testbed/build.sh
+```
 
 ## Docs
 

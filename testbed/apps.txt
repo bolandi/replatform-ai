@@ -1,0 +1,5 @@
+# name commit repository
+jpetstore-6 20055b5b15e353bd8c91551589266136069993c3 https://github.com/mybatis/jpetstore-6.git
+spring-petclinic 1a87d2987d2cb7bd4247859db286b068cad1c40c https://github.com/spring-projects/spring-petclinic.git
+sample.daytrader8 f511802ea3a250a6ef150a11d42896baff5290bf https://github.com/OpenLiberty/sample.daytrader8.git
+sample.plantsbywebsphere bf5f18b0ba120dfe68a91d7e181c06e32ed6f3c4 https://github.com/WASdev/sample.plantsbywebsphere.git
