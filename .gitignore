@@ -1,5 +1,6 @@
 target/
-samples/apps/
+out/
+testbed/apps/
 *.class
 .idea/
 *.iml
@@ -8,7 +9,3 @@ samples/apps/
 # outputs of local runs
 /map.json
 /map.html
-/out/
-target/
-out/
-samples/apps/
