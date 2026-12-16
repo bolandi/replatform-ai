@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the apps fetched by fetch.sh, without running their tests. Needs Java 21, Maven and Docker.
+# Build the apps fetched by fetch.sh, without running their tests. Needs Java 21 and Maven.
 #
 #   testbed/build.sh                  # all apps
 #   testbed/build.sh jpetstore-6      # only the named apps
@@ -18,11 +18,6 @@ build() {
       ;;
     sample.plantsbywebsphere)
       mvn -B -q -DskipTests package
-      ;;
-    acmeair)
-      # Gradle 2.6 needs Java 8. The WebSphere eXtreme Scale module is left out: its IBM library is not public.
-      docker run --rm -u "$(id -u):$(id -g)" -e GRADLE_USER_HOME=/app/.gradle-home -v "$PWD:/app" -w /app \
-        eclipse-temurin:8-jdk bash ./gradlew -q -Pservice=morphia :acmeair-webapp:assemble :acmeair-loader:assemble
       ;;
     *)
       echo "No build known for $1" >&2

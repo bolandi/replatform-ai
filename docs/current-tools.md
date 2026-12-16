@@ -10,7 +10,7 @@ What exists as of December 2026, from each vendor's own pages.
 | [Konveyor](https://www.konveyor.io) and Kai (open source) | Rules find what blocks a platform move (for example Java EE to Quarkus); Kai drafts code fixes with an LLM. | Platform migrations at scale | Not about finding service boundaries. |
 | [OpenRewrite](https://docs.openrewrite.org) / [Moderne](https://www.moderne.ai) | Repeatable automatic refactoring recipes across many repositories. | Large codebases, many repos | Rule-based edits; no plan for splitting. |
 | [Diffblue Cover](https://www.diffblue.com) | Writes Java unit tests automatically. | Enterprise Java | Tests only; paid. |
-| [IBM Mono2Micro](https://arxiv.org/abs/2107.09698) (research) | Splits Java monoliths using business use cases and runtime call traces. | Enterprise; published paper | Research tool, needs runtime traces. Its benchmark apps (DayTrader, AcmeAir, JPetStore, Plants by WebSphere) are the ones we compare on. |
+| [IBM Mono2Micro](https://arxiv.org/abs/2107.09698) (research) | Splits Java monoliths using business use cases and runtime call traces. | Enterprise; published paper | Research tool, needs runtime traces. We compare on three of its benchmark apps: DayTrader, JPetStore and Plants by WebSphere. |
 
 ## The gap
 
