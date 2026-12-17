@@ -38,6 +38,7 @@ testbed/build.sh
 - [Problem statement](docs/problem-statement.md)
 - [Current tools](docs/current-tools.md)
 - [Market research](docs/market-research.md)
+- [Evaluation plan](docs/evaluation-plan.md)
 
 ## License
 
