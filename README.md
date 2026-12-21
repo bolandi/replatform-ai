@@ -39,6 +39,7 @@ testbed/build.sh
 - [Current tools](docs/current-tools.md)
 - [Market research](docs/market-research.md)
 - [Evaluation plan](docs/evaluation-plan.md)
+- [Architecture](docs/architecture.md)
 
 ## License
 
