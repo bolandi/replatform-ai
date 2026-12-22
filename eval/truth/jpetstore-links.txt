@@ -1,0 +1,124 @@
+# JPetStore 6 links, checked by hand from the source.
+# App: https://github.com/mybatis/jpetstore-6 at 20055b5b15e353bd8c91551589266136069993c3
+# Package prefix: org.mybatis.jpetstore
+#
+# Format: one line per JPetStore class it uses: "-> Target"
+# Each target once. Skip Java, Spring and other library classes.
+# Leave a class empty if it uses no other JPetStore class.
+#
+# Notes (links that show only through method calls or nested classes):
+# - OrderService -> LineItem: the class name is never written; it calls
+#   lineItem.getItemId() inside a lambda.
+# - OrderController -> Account: only through accountSession.getAccount().getUsername().
+# - OrderController -> AccountController: only through the nested class
+#   AccountController.AccountSession.
+
+## domain
+
+Account
+
+Cart
+  -> CartItem
+  -> Item
+
+CartItem
+  -> Item
+
+Category
+
+Item
+  -> Product
+
+LineItem
+  -> CartItem
+  -> Item
+
+Order
+  -> Account
+  -> Cart
+  -> CartItem
+  -> LineItem
+
+Product
+
+Sequence
+
+## mapper
+
+AccountMapper
+  -> Account
+
+CategoryMapper
+  -> Category
+
+ItemMapper
+  -> Item
+
+LineItemMapper
+  -> LineItem
+
+OrderMapper
+  -> Order
+
+ProductMapper
+  -> Product
+
+SequenceMapper
+  -> Sequence
+
+## service
+
+AccountService
+  -> AccountMapper
+  -> Account
+
+CatalogService
+  -> Category
+  -> Item
+  -> Product
+  -> CategoryMapper
+  -> ItemMapper
+  -> ProductMapper
+
+OrderService
+  -> ItemMapper
+  -> OrderMapper
+  -> SequenceMapper
+  -> LineItemMapper
+  -> Order
+  -> Item
+  -> LineItem
+  -> Sequence
+
+## web.configuration
+
+StaxFactoryInitializationListener
+
+## web.controllers
+
+AccountController
+  -> Account
+  -> AccountService
+  -> CatalogService
+  -> Product
+
+CartController
+  -> Cart
+  -> CartItem
+  -> CatalogService
+  -> Item
+
+CatalogController
+  -> CatalogService
+  -> Product
+  -> Item
+  -> Category
+
+OrderController
+  -> Account
+  -> Cart
+  -> Order
+  -> OrderService
+  -> AccountController
+
+RootController
