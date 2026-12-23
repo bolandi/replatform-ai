@@ -4,9 +4,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import org.junit.jupiter.api.io.TempDir;
+
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -45,10 +50,36 @@ class MainTest {
     }
 
     @ParameterizedTest
-    @EnumSource(Command.class)
+    @EnumSource(value = Command.class, mode = EnumSource.Mode.EXCLUDE, names = "SCAN")
     void unfinishedCommandsSaySo(Command command) {
         assertEquals(Main.NOT_IMPLEMENTED, run(command.label));
         assertTrue(text(err).contains(command.label + " is not implemented yet"));
+    }
+
+    @Test
+    void scanWritesMapJson(@TempDir Path dir) throws IOException {
+        Path map = dir.resolve("map.json");
+        assertEquals(Main.OK, run("scan", "src/test/resources/fixture-app", "--out", map.toString(), "--app", "shop"));
+        assertTrue(text(out).startsWith("13 types in 4 packages"), text(out));
+        assertTrue(Files.readString(map).contains("\"app\" : \"shop\""));
+    }
+
+    @Test
+    void scanNeedsAFolder() {
+        assertEquals(Main.USAGE_ERROR, run("scan"));
+        assertTrue(text(err).startsWith("Missing the folder to scan"));
+    }
+
+    @Test
+    void scanRejectsAMissingFolder() {
+        assertEquals(Main.USAGE_ERROR, run("scan", "no/such/folder"));
+        assertTrue(text(err).startsWith("Not a folder: no/such/folder"));
+    }
+
+    @Test
+    void scanRejectsUnknownOptions() {
+        assertEquals(Main.USAGE_ERROR, run("scan", "src", "--fast"));
+        assertTrue(text(err).startsWith("Unexpected argument: --fast"));
     }
 
     private int run(String... args) {
