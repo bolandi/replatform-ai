@@ -2,7 +2,7 @@
 
 Maps a legacy Java monolith, finds the safest module to pull out first, and proves it still behaves the same after the move.
 
-**Status:** early development. Nothing to install yet.
+**Status:** early development. The `scan` step works; the later steps are not built yet.
 
 ## Why
 
@@ -26,6 +26,16 @@ Needs Java 21.
 java -jar target/replatform.jar --help
 ```
 
+## Use
+
+Scan an app's source into `map.json`:
+
+```
+java -jar target/replatform.jar scan path/to/app
+```
+
+See [docs/scan.md](docs/scan.md) for what it finds and what it reports as unresolved.
+
 To fetch and build the benchmark apps into `testbed/apps/` (also needs Git and Maven):
 
 ```
@@ -40,6 +50,7 @@ testbed/build.sh
 - [Market research](docs/market-research.md)
 - [Evaluation plan](docs/evaluation-plan.md)
 - [Architecture](docs/architecture.md)
+- [scan](docs/scan.md)
 
 ## License
 
