@@ -245,7 +245,7 @@ final class Typer {
         if (n instanceof TypeDeclaration<?> d) {
             String typeName = index.nameOf(d);
             if (typeName != null) {
-                Optional<JType> field = field(typeName, name, new HashSet<>());
+                Optional<JType> field = field(typeName, name);
                 if (field != null) {
                     return Optional.of(field);
                 }
@@ -347,7 +347,11 @@ final class Typer {
     // ---- members ---------------------------------------------------------------------------------------------
 
     /** Type of field {@code name} in app type {@code owner} or its app supertypes; null when there is none. */
-    Optional<JType> field(String owner, String name, Set<String> visited) {
+    Optional<JType> field(String owner, String name) {
+        return field(owner, name, new HashSet<>());
+    }
+
+    private Optional<JType> field(String owner, String name, Set<String> visited) {
         TypeDeclaration<?> d = index.decl(owner).orElse(null);
         if (d == null || !visited.add(owner)) {
             return null;
@@ -386,7 +390,11 @@ final class Typer {
      * Return type of method {@code name} with {@code argCount} arguments in app type {@code owner} or its app
      * supertypes. Null when no such method is declared there.
      */
-    Optional<JType> method(String owner, String name, int argCount, Set<String> visited) {
+    Optional<JType> method(String owner, String name, int argCount) {
+        return method(owner, name, argCount, new HashSet<>());
+    }
+
+    private Optional<JType> method(String owner, String name, int argCount, Set<String> visited) {
         TypeDeclaration<?> d = index.decl(owner).orElse(null);
         if (d == null || !visited.add(owner)) {
             return null;
@@ -465,7 +473,7 @@ final class Typer {
         if (s.staticRef() && index.decl(s.name() + "." + name).isPresent()) {
             return Optional.of(JType.app(s.name() + "." + name, List.of()).asStatic());
         }
-        Optional<JType> field = field(s.name(), name, new HashSet<>());
+        Optional<JType> field = field(s.name(), name);
         return field != null ? field : Optional.of(JType.OTHER);
     }
 
@@ -481,7 +489,7 @@ final class Typer {
         }
         JType r = scope.get();
         if (r.app() && r.dims() == 0) {
-            Optional<JType> ret = method(r.name(), name, args, new HashSet<>());
+            Optional<JType> ret = method(r.name(), name, args);
             return ret != null ? ret : Optional.empty();
         }
         return Optional.of(libraryReturn(r, c));
@@ -551,7 +559,7 @@ final class Typer {
                 }
                 Optional<JType> created = names.type(o.getType());
                 if (created.isPresent() && created.get().app()) {
-                    Optional<JType> ret = method(created.get().name(), name, args, new HashSet<>());
+                    Optional<JType> ret = method(created.get().name(), name, args);
                     if (ret != null) {
                         return Optional.of(new Target(created.get().name(), ret));
                     }
@@ -565,7 +573,7 @@ final class Typer {
                     maybeLibrary = true;
                     continue;
                 }
-                Optional<JType> ret = method(typeName, name, args, new HashSet<>());
+                Optional<JType> ret = method(typeName, name, args);
                 if (ret != null) {
                     return Optional.of(new Target(declaringType(typeName, name, args), ret));
                 }
@@ -583,7 +591,7 @@ final class Typer {
                     continue;
                 }
                 if (index.decl(owner).isPresent()) {
-                    Optional<JType> ret = method(owner, name, args, new HashSet<>());
+                    Optional<JType> ret = method(owner, name, args);
                     if (ret != null) {
                         return Optional.of(new Target(owner, ret));
                     }
@@ -603,7 +611,7 @@ final class Typer {
         }
         for (ClassOrInterfaceType sup : Names.supertypes(d)) {
             Optional<JType> t = names.type(sup);
-            if (t.isPresent() && t.get().app() && method(t.get().name(), name, args, new HashSet<>()) != null) {
+            if (t.isPresent() && t.get().app() && method(t.get().name(), name, args) != null) {
                 return declaringType(t.get().name(), name, args);
             }
         }

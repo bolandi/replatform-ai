@@ -106,10 +106,7 @@ final class ClassScanner {
             appType(type, id).ifPresent(to -> edges.add(id, to, Edge.USES_TYPE));
         }
         for (AnnotationExpr annotation : root.findAll(AnnotationExpr.class)) {
-            Names.Resolved r = names.resolve(annotation.getNameAsString(), annotation);
-            if (r.kind() == Names.Kind.APP) {
-                edges.add(id, index.owner(r.name()), Edge.USES_TYPE);
-            }
+            appOwner(annotation.getNameAsString(), annotation).ifPresent(to -> edges.add(id, to, Edge.USES_TYPE));
         }
     }
 
@@ -147,6 +144,12 @@ final class ClassScanner {
             }
         }
         return Optional.empty();
+    }
+
+    /** The top-level app type a name written at {@code context} refers to, if any. Nothing is reported. */
+    private Optional<String> appOwner(String written, com.github.javaparser.ast.Node context) {
+        Names.Resolved r = names.resolve(written, context);
+        return r.kind() == Names.Kind.APP ? Optional.of(index.owner(r.name())) : Optional.empty();
     }
 
     private void calls(TypeDeclaration<?> decl, String id) {
@@ -218,10 +221,7 @@ final class ClassScanner {
     private void inject(Type type, String id) {
         for (ClassOrInterfaceType part : type.findAll(ClassOrInterfaceType.class)) {
             if (!isQualifierOfAnotherType(part)) {
-                Names.Resolved r = names.resolve(part.getNameWithScope(), part);
-                if (r.kind() == Names.Kind.APP) {
-                    edges.add(id, index.owner(r.name()), Edge.INJECTS);
-                }
+                appOwner(part.getNameWithScope(), part).ifPresent(to -> edges.add(id, to, Edge.INJECTS));
             }
         }
     }
