@@ -15,15 +15,12 @@ import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.expr.ArrayAccessExpr;
 import com.github.javaparser.ast.expr.ArrayCreationExpr;
 import com.github.javaparser.ast.expr.AssignExpr;
-import com.github.javaparser.ast.expr.BinaryExpr;
 import com.github.javaparser.ast.expr.CastExpr;
-import com.github.javaparser.ast.expr.CharLiteralExpr;
 import com.github.javaparser.ast.expr.ConditionalExpr;
 import com.github.javaparser.ast.expr.EnclosedExpr;
 import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.FieldAccessExpr;
 import com.github.javaparser.ast.expr.LambdaExpr;
-import com.github.javaparser.ast.expr.LiteralExpr;
 import com.github.javaparser.ast.expr.MethodCallExpr;
 import com.github.javaparser.ast.expr.NameExpr;
 import com.github.javaparser.ast.expr.ObjectCreationExpr;
@@ -42,6 +39,7 @@ import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.stmt.SwitchEntry;
 import com.github.javaparser.ast.stmt.TryStmt;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
+import com.github.javaparser.ast.type.UnknownType;
 import com.github.javaparser.ast.type.VarType;
 
 import java.util.HashSet;
@@ -139,9 +137,7 @@ final class Typer {
         if (e instanceof StringLiteralExpr || e instanceof TextBlockLiteralExpr) {
             return Optional.of(JType.other("java.lang.String"));
         }
-        if (e instanceof LiteralExpr || e instanceof CharLiteralExpr || e instanceof BinaryExpr) {
-            return Optional.of(JType.OTHER);
-        }
+        // Literals, operators, lambdas and the rest: never an app type.
         return Optional.of(JType.OTHER);
     }
 
@@ -206,8 +202,7 @@ final class Typer {
             for (int i = 0; i < l.getParameters().size(); i++) {
                 Parameter p = l.getParameters().get(i);
                 if (p.getNameAsString().equals(name)) {
-                    return Optional.of(p.getType() instanceof com.github.javaparser.ast.type.UnknownType
-                            || p.getType() instanceof VarType ? lambdaParameter(l, i) : names.type(p.getType()));
+                    return Optional.of(p.getType() instanceof UnknownType || p.getType() instanceof VarType ? lambdaParameter(l, i) : names.type(p.getType()));
                 }
             }
             return Optional.empty();
@@ -478,7 +473,7 @@ final class Typer {
         String name = c.getNameAsString();
         int args = c.getArguments().size();
         if (c.getScope().isEmpty()) {
-            return unscoped(c).map(target -> target.returnType).orElse(Optional.empty());
+            return unscoped(c).flatMap(Target::returnType);
         }
         Optional<JType> scope = typeOf(c.getScope().get());
         if (scope.isEmpty()) {
@@ -514,45 +509,23 @@ final class Typer {
             if (SAME.contains(name)) {
                 return r;
             }
-            switch (name) {
-                case "stream", "parallelStream" -> {
-                    return JType.other("java.util.stream.Stream", List.of(e));
-                }
-                case "iterator", "listIterator" -> {
-                    return JType.other("java.util.Iterator", List.of(e));
-                }
-                case "findFirst", "findAny", "max", "min" -> {
-                    return JType.other("java.util.Optional", List.of(e));
-                }
-                case "toList" -> {
-                    return JType.other("java.util.List", List.of(e));
-                }
-                case "toArray" -> {
-                    return e.withDims(e.dims() + 1);
-                }
-                default -> {
-                    return JType.OTHER;
-                }
-            }
+            return switch (name) {
+                case "stream", "parallelStream" -> JType.other("java.util.stream.Stream", List.of(e));
+                case "iterator", "listIterator" -> JType.other("java.util.Iterator", List.of(e));
+                case "findFirst", "findAny", "max", "min" -> JType.other("java.util.Optional", List.of(e));
+                case "toList" -> JType.other("java.util.List", List.of(e));
+                case "toArray" -> e.withDims(e.dims() + 1);
+                default -> JType.OTHER;
+            };
         }
         if (r.args().size() == 2) {
-            switch (name) {
-                case "getKey" -> {
-                    return r.arg(0);
-                }
-                case "values" -> {
-                    return JType.other("java.util.Collection", List.of(r.arg(1)));
-                }
-                case "keySet" -> {
-                    return JType.other("java.util.Set", List.of(r.arg(0)));
-                }
-                case "entrySet" -> {
-                    return JType.other("java.util.Set", List.of(JType.other("java.util.Map.Entry", r.args())));
-                }
-                default -> {
-                    return VALUE.contains(name) ? r.arg(1) : JType.OTHER;
-                }
-            }
+            return switch (name) {
+                case "getKey" -> r.arg(0);
+                case "values" -> JType.other("java.util.Collection", List.of(r.arg(1)));
+                case "keySet" -> JType.other("java.util.Set", List.of(r.arg(0)));
+                case "entrySet" -> JType.other("java.util.Set", List.of(JType.other("java.util.Map.Entry", r.args())));
+                default -> VALUE.contains(name) ? r.arg(1) : JType.OTHER;
+            };
         }
         return JType.OTHER;
     }

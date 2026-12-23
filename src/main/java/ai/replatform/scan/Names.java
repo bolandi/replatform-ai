@@ -136,7 +136,7 @@ final class Names {
         }
         for (ClassOrInterfaceType sup : supertypes(type)) {
             // A copy, so names looked up while resolving this supertype do not hide types from later lookups.
-            Resolved r = resolveSimpleOrQualified(sup, new HashSet<>(visiting));
+            Resolved r = resolveSupertype(sup, new HashSet<>(visiting));
             if (r.kind() == Kind.APP) {
                 TypeDeclaration<?> decl = index.decl(r.name()).orElse(null);
                 if (decl != null) {
@@ -150,7 +150,7 @@ final class Names {
         return null;
     }
 
-    private Resolved resolveSimpleOrQualified(ClassOrInterfaceType type, Set<TypeDeclaration<?>> visiting) {
+    private Resolved resolveSupertype(ClassOrInterfaceType type, Set<TypeDeclaration<?>> visiting) {
         String written = type.getNameWithScope();
         // Supertypes are resolved from outside the type, so its own member types do not shadow them.
         Node context = type.getParentNode().flatMap(Node::getParentNode).orElse(type);
