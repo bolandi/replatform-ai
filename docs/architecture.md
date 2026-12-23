@@ -31,7 +31,7 @@ The contract between `scan` and every later step.
 | `app`, `scannedAt` | Name and time of the scan |
 | `nodes` | One per top-level type: id, kind, package, lines, file, role (service, controller, mapper, entity...) |
 | `edges` | Links between app types: from, to, kind (calls, extends, implements, uses-type, injects), count |
-| `tables` | Database tables, with the types that read, write or map them |
+| `tables` | Database tables, with the types that read, write or map them (not written yet) |
 | `unresolved` | What the scanner saw but could not follow, with a reason |
 
 Lists are sorted, so two scans of the same code give the same file and diff cleanly. Nothing is dropped silently: what cannot be resolved goes to `unresolved`.
