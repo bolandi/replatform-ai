@@ -20,3 +20,5 @@ jobs:
           cache: maven
       - name: Build and test
         run: ./mvnw -B verify
+      - name: Evaluation scripts
+        run: python3 -m unittest discover -s eval/tests -t . -v

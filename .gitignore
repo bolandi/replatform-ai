@@ -9,3 +9,6 @@ testbed/apps/
 # outputs of local runs
 /map.json
 /map.html
+# raw tool output from eval/run.sh
+/eval/results/*/*/raw/
+__pycache__/

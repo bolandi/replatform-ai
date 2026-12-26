@@ -1,0 +1,6 @@
+tool: replatform 0.1.0-SNAPSHOT
+app: sample.plantsbywebsphere
+commit: bf5f18b0ba120dfe68a91d7e181c06e32ed6f3c4
+classes: 36
+links: 97
+unresolved: 0
