@@ -1,0 +1,6 @@
+tool: replatform 0.1.0-SNAPSHOT
+app: jpetstore-6
+commit: 20055b5b15e353bd8c91551589266136069993c3
+classes: 25
+links: 50
+unresolved: 0

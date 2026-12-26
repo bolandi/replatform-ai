@@ -43,6 +43,12 @@ testbed/fetch.sh
 testbed/build.sh
 ```
 
+To run a tool on the benchmark apps and write its results to `eval/results/` (see [eval/README.md](eval/README.md)):
+
+```
+eval/run.sh replatform all
+```
+
 ## Docs
 
 - [Problem statement](docs/problem-statement.md)

@@ -1,0 +1,672 @@
+# Links found by replatform in sample.daytrader8
+
+## com.ibm.websphere.samples.daytrader.beans
+
+com.ibm.websphere.samples.daytrader.beans.MarketSummaryDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.util.FinancialUtils
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.beans.RunStatsDataBean
+
+## com.ibm.websphere.samples.daytrader.entities
+
+com.ibm.websphere.samples.daytrader.entities.AccountDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountProfileDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.OrderDataBean
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.entities.AccountProfileDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountDataBean
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.entities.OrderDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+## com.ibm.websphere.samples.daytrader.impl.direct
+
+com.ibm.websphere.samples.daytrader.impl.direct.AsyncOrder
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeJDBC
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+
+com.ibm.websphere.samples.daytrader.impl.direct.AsyncOrderSubmitter
+  -> com.ibm.websphere.samples.daytrader.impl.direct.AsyncOrder
+
+com.ibm.websphere.samples.daytrader.impl.direct.KeySequenceDirect
+  -> com.ibm.websphere.samples.daytrader.util.KeyBlock
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.impl.direct.TradeDirect
+  -> com.ibm.websphere.samples.daytrader.beans.MarketSummaryDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountProfileDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.OrderDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.impl.direct.AsyncOrderSubmitter
+  -> com.ibm.websphere.samples.daytrader.impl.direct.KeySequenceDirect
+  -> com.ibm.websphere.samples.daytrader.interfaces.MarketSummaryUpdate
+  -> com.ibm.websphere.samples.daytrader.interfaces.RuntimeMode
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeJDBC
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.FinancialUtils
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.MDBStats
+  -> com.ibm.websphere.samples.daytrader.util.RecentQuotePriceChangeList
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.impl.direct.TradeDirectDBUtils
+  -> com.ibm.websphere.samples.daytrader.beans.RunStatsDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeDB
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeJDBC
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.MDBStats
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+## com.ibm.websphere.samples.daytrader.impl.ejb3
+
+com.ibm.websphere.samples.daytrader.impl.ejb3.AsyncScheduledOrder
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+
+com.ibm.websphere.samples.daytrader.impl.ejb3.AsyncScheduledOrderSubmitter
+  -> com.ibm.websphere.samples.daytrader.impl.ejb3.AsyncScheduledOrder
+
+com.ibm.websphere.samples.daytrader.impl.ejb3.MarketSummarySingleton
+  -> com.ibm.websphere.samples.daytrader.beans.MarketSummaryDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.MarketSummaryUpdate
+  -> com.ibm.websphere.samples.daytrader.util.FinancialUtils
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.impl.ejb3.TradeSLSBBean
+  -> com.ibm.websphere.samples.daytrader.beans.MarketSummaryDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountProfileDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.OrderDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.impl.ejb3.AsyncScheduledOrderSubmitter
+  -> com.ibm.websphere.samples.daytrader.impl.ejb3.MarketSummarySingleton
+  -> com.ibm.websphere.samples.daytrader.interfaces.RuntimeMode
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeEJB
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.FinancialUtils
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.RecentQuotePriceChangeList
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+## com.ibm.websphere.samples.daytrader.impl.session2direct
+
+com.ibm.websphere.samples.daytrader.impl.session2direct.DirectSLSBBean
+  -> com.ibm.websphere.samples.daytrader.beans.MarketSummaryDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountProfileDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.OrderDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.impl.ejb3.AsyncScheduledOrderSubmitter
+  -> com.ibm.websphere.samples.daytrader.interfaces.RuntimeMode
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeJDBC
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeSession2Direct
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+## com.ibm.websphere.samples.daytrader.interfaces
+
+com.ibm.websphere.samples.daytrader.interfaces.MarketSummaryUpdate
+
+com.ibm.websphere.samples.daytrader.interfaces.QuotePriceChange
+
+com.ibm.websphere.samples.daytrader.interfaces.RuntimeMode
+
+com.ibm.websphere.samples.daytrader.interfaces.Trace
+
+com.ibm.websphere.samples.daytrader.interfaces.TradeDB
+  -> com.ibm.websphere.samples.daytrader.beans.RunStatsDataBean
+
+com.ibm.websphere.samples.daytrader.interfaces.TradeEJB
+
+com.ibm.websphere.samples.daytrader.interfaces.TradeJDBC
+
+com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.beans.MarketSummaryDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountProfileDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.OrderDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+
+com.ibm.websphere.samples.daytrader.interfaces.TradeSession2Direct
+
+## com.ibm.websphere.samples.daytrader.jaxrs
+
+com.ibm.websphere.samples.daytrader.jaxrs.BroadcastResource
+  -> com.ibm.websphere.samples.daytrader.interfaces.QuotePriceChange
+  -> com.ibm.websphere.samples.daytrader.util.RecentQuotePriceChangeList
+
+com.ibm.websphere.samples.daytrader.jaxrs.JAXRSApplication
+
+com.ibm.websphere.samples.daytrader.jaxrs.QuoteResource
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+
+## com.ibm.websphere.samples.daytrader.mdb
+
+com.ibm.websphere.samples.daytrader.mdb.DTBroker3MDB
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.MDBStats
+  -> com.ibm.websphere.samples.daytrader.util.TimerStat
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+
+com.ibm.websphere.samples.daytrader.mdb.DTStreamer3MDB
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.MDBStats
+  -> com.ibm.websphere.samples.daytrader.util.TimerStat
+
+## com.ibm.websphere.samples.daytrader.util
+
+com.ibm.websphere.samples.daytrader.util.Diagnostics
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.util.FinancialUtils
+  -> com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+
+com.ibm.websphere.samples.daytrader.util.KeyBlock
+
+com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.util.MDBStats
+  -> com.ibm.websphere.samples.daytrader.util.TimerStat
+
+com.ibm.websphere.samples.daytrader.util.RecentQuotePriceChangeList
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.QuotePriceChange
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.util.TimerStat
+
+com.ibm.websphere.samples.daytrader.util.TraceInterceptor
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+  -> com.ibm.websphere.samples.daytrader.interfaces.RuntimeMode
+
+## com.ibm.websphere.samples.daytrader.web.jsf
+
+com.ibm.websphere.samples.daytrader.web.jsf.AccountDataJSF
+  -> com.ibm.websphere.samples.daytrader.entities.AccountDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.OrderDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.FinancialUtils
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+  -> com.ibm.websphere.samples.daytrader.web.jsf.OrderData
+
+com.ibm.websphere.samples.daytrader.web.jsf.HoldingData
+  -> com.ibm.websphere.samples.daytrader.util.FinancialUtils
+
+com.ibm.websphere.samples.daytrader.web.jsf.JSFLoginFilter
+
+com.ibm.websphere.samples.daytrader.web.jsf.LoginValidator
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.jsf.MarketSummaryJSF
+  -> com.ibm.websphere.samples.daytrader.beans.MarketSummaryDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.FinancialUtils
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+  -> com.ibm.websphere.samples.daytrader.web.jsf.QuoteData
+
+com.ibm.websphere.samples.daytrader.web.jsf.OrderData
+
+com.ibm.websphere.samples.daytrader.web.jsf.OrderDataJSF
+  -> com.ibm.websphere.samples.daytrader.entities.OrderDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+  -> com.ibm.websphere.samples.daytrader.web.jsf.OrderData
+
+com.ibm.websphere.samples.daytrader.web.jsf.PortfolioJSF
+  -> com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.OrderDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.FinancialUtils
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+  -> com.ibm.websphere.samples.daytrader.web.jsf.HoldingData
+  -> com.ibm.websphere.samples.daytrader.web.jsf.OrderData
+
+com.ibm.websphere.samples.daytrader.web.jsf.QuoteData
+  -> com.ibm.websphere.samples.daytrader.util.FinancialUtils
+
+com.ibm.websphere.samples.daytrader.web.jsf.QuoteJSF
+  -> com.ibm.websphere.samples.daytrader.entities.OrderDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+  -> com.ibm.websphere.samples.daytrader.web.jsf.OrderData
+  -> com.ibm.websphere.samples.daytrader.web.jsf.QuoteData
+
+com.ibm.websphere.samples.daytrader.web.jsf.TradeAppJSF
+  -> com.ibm.websphere.samples.daytrader.entities.AccountDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountProfileDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+
+com.ibm.websphere.samples.daytrader.web.jsf.TradeConfigJSF
+  -> com.ibm.websphere.samples.daytrader.beans.RunStatsDataBean
+  -> com.ibm.websphere.samples.daytrader.impl.direct.TradeDirectDBUtils
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+## com.ibm.websphere.samples.daytrader.web.prims
+
+com.ibm.websphere.samples.daytrader.web.prims.ExplicitGC
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingBean
+
+com.ibm.websphere.samples.daytrader.web.prims.PingJDBCRead
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeJDBC
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.PingJDBCRead2JSP
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeJDBC
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.PingJDBCWrite
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.impl.direct.TradeDirect
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeJDBC
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.PingJSONPObject
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingJSONPObjectFactory
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingJSONPStreaming
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingManagedExecutor
+
+com.ibm.websphere.samples.daytrader.web.prims.PingManagedThread
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingReentryServlet
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServlet
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServlet2DB
+  -> com.ibm.websphere.samples.daytrader.impl.direct.TradeDirect
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServlet2Include
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServlet2IncludeRcv
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServlet2JNDI
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServlet2Jsp
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.web.prims.PingBean
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServlet2PDF
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.web.prims.PingBean
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServlet2Servlet
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.web.prims.PingBean
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServlet2ServletRcv
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.web.prims.PingBean
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServlet30Async
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServlet31Async
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServlet31AsyncRead
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServletLargeContentLength
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServletSetContentLength
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingServletWriter
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingSession1
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingSession2
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingSession3
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.web.prims.PingSession3Object
+
+com.ibm.websphere.samples.daytrader.web.prims.PingSession3Object
+
+com.ibm.websphere.samples.daytrader.web.prims.PingUpgradeServlet
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.PingWebSocketBinary
+
+com.ibm.websphere.samples.daytrader.web.prims.PingWebSocketJson
+  -> com.ibm.websphere.samples.daytrader.web.websocket.JsonDecoder
+  -> com.ibm.websphere.samples.daytrader.web.websocket.JsonEncoder
+  -> com.ibm.websphere.samples.daytrader.web.websocket.JsonMessage
+
+com.ibm.websphere.samples.daytrader.web.prims.PingWebSocketTextAsync
+
+com.ibm.websphere.samples.daytrader.web.prims.PingWebSocketTextSync
+
+## com.ibm.websphere.samples.daytrader.web.prims.beanval
+
+com.ibm.websphere.samples.daytrader.web.prims.beanval.CDIMethodConstraintBean
+
+com.ibm.websphere.samples.daytrader.web.prims.beanval.PingServletBeanValCDI
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.web.prims.beanval.CDIMethodConstraintBean
+
+com.ibm.websphere.samples.daytrader.web.prims.beanval.PingServletBeanValSimple1
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.web.prims.beanval.SimpleBean1
+
+com.ibm.websphere.samples.daytrader.web.prims.beanval.PingServletBeanValSimple2
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.web.prims.beanval.SimpleBean2
+
+com.ibm.websphere.samples.daytrader.web.prims.beanval.SimpleBean1
+
+com.ibm.websphere.samples.daytrader.web.prims.beanval.SimpleBean2
+  -> com.ibm.websphere.samples.daytrader.web.prims.beanval.SimpleBean1
+
+## com.ibm.websphere.samples.daytrader.web.prims.cdi
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.CDIEventProducer
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.Hit
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.HitAsync
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.Hit
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.HitAsync
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.PingCDIBean
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.PingInterceptorBinding
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.PingCDIJSFBean
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.PingEJBIFace
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.PingEJBLocal
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.PingEJBIFace
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.PingEJBLocalDecorator
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.PingEJBIFace
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.PingInterceptor
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.PingInterceptorBinding
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.PingInterceptorBinding
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.PingServletCDI
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.PingCDIBean
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.PingEJBIFace
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.PingServletCDIBeanManagerViaCDICurrent
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.PingCDIBean
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.PingServletCDIBeanManagerViaJNDI
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.PingCDIBean
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.PingServletCDIEvent
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.CDIEventProducer
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.Hit
+
+com.ibm.websphere.samples.daytrader.web.prims.cdi.PingServletCDIEventAsync
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.CDIEventProducer
+  -> com.ibm.websphere.samples.daytrader.web.prims.cdi.HitAsync
+
+## com.ibm.websphere.samples.daytrader.web.prims.drive
+
+com.ibm.websphere.samples.daytrader.web.prims.drive.PingServletDrive
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+## com.ibm.websphere.samples.daytrader.web.prims.ejb3
+
+com.ibm.websphere.samples.daytrader.web.prims.ejb3.PingServlet2Entity
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.ejb3.PingServlet2MDBQueue
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.ejb3.PingServlet2MDBTopic
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.ejb3.PingServlet2Session
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeEJB
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.ejb3.PingServlet2Session2CMROne2Many
+  -> com.ibm.websphere.samples.daytrader.entities.OrderDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeEJB
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.ejb3.PingServlet2Session2CMROne2One
+  -> com.ibm.websphere.samples.daytrader.entities.AccountProfileDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeEJB
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.ejb3.PingServlet2Session2Entity
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.impl.ejb3.TradeSLSBBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeEJB
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.ejb3.PingServlet2Session2Entity2JSP
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeEJB
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.ejb3.PingServlet2Session2EntityCollection
+  -> com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeEJB
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.prims.ejb3.PingServlet2TwoPhase
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeEJB
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+## com.ibm.websphere.samples.daytrader.web.prims.http2
+
+com.ibm.websphere.samples.daytrader.web.prims.http2.PingServletPush
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.prims.http2.PingServletSimple
+
+## com.ibm.websphere.samples.daytrader.web.prims.jaxrs
+
+com.ibm.websphere.samples.daytrader.web.prims.jaxrs.JAXRSSyncService
+  -> com.ibm.websphere.samples.daytrader.web.prims.jaxrs.TestJSONObject
+  -> com.ibm.websphere.samples.daytrader.web.prims.jaxrs.XMLObject
+
+com.ibm.websphere.samples.daytrader.web.prims.jaxrs.ObjectFactory
+  -> com.ibm.websphere.samples.daytrader.web.prims.jaxrs.XMLObject
+
+com.ibm.websphere.samples.daytrader.web.prims.jaxrs.TestJSONObject
+
+com.ibm.websphere.samples.daytrader.web.prims.jaxrs.XMLObject
+
+## com.ibm.websphere.samples.daytrader.web.servlet
+
+com.ibm.websphere.samples.daytrader.web.servlet.OrdersAlertFilter
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Diagnostics
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+
+com.ibm.websphere.samples.daytrader.web.servlet.PrimFilter
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.util.Diagnostics
+
+com.ibm.websphere.samples.daytrader.web.servlet.TestServlet
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+
+com.ibm.websphere.samples.daytrader.web.servlet.TradeAppServlet
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.web.servlet.TradeServletAction
+
+com.ibm.websphere.samples.daytrader.web.servlet.TradeConfigServlet
+  -> com.ibm.websphere.samples.daytrader.beans.RunStatsDataBean
+  -> com.ibm.websphere.samples.daytrader.impl.direct.TradeDirectDBUtils
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.servlet.TradeScenarioServlet
+  -> com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+com.ibm.websphere.samples.daytrader.web.servlet.TradeServletAction
+  -> com.ibm.websphere.samples.daytrader.entities.AccountDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.AccountProfileDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.HoldingDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.OrderDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.Trace
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+
+com.ibm.websphere.samples.daytrader.web.servlet.TradeWebContextListener
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+
+## com.ibm.websphere.samples.daytrader.web.websocket
+
+com.ibm.websphere.samples.daytrader.web.websocket.ActionDecoder
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.web.websocket.ActionMessage
+
+com.ibm.websphere.samples.daytrader.web.websocket.ActionMessage
+  -> com.ibm.websphere.samples.daytrader.util.Log
+
+com.ibm.websphere.samples.daytrader.web.websocket.JsonDecoder
+  -> com.ibm.websphere.samples.daytrader.web.websocket.JsonMessage
+
+com.ibm.websphere.samples.daytrader.web.websocket.JsonEncoder
+  -> com.ibm.websphere.samples.daytrader.web.websocket.JsonMessage
+
+com.ibm.websphere.samples.daytrader.web.websocket.JsonMessage
+
+com.ibm.websphere.samples.daytrader.web.websocket.MarketSummaryWebSocket
+  -> com.ibm.websphere.samples.daytrader.beans.MarketSummaryDataBean
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean
+  -> com.ibm.websphere.samples.daytrader.interfaces.MarketSummaryUpdate
+  -> com.ibm.websphere.samples.daytrader.interfaces.QuotePriceChange
+  -> com.ibm.websphere.samples.daytrader.interfaces.TradeServices
+  -> com.ibm.websphere.samples.daytrader.util.Log
+  -> com.ibm.websphere.samples.daytrader.util.RecentQuotePriceChangeList
+  -> com.ibm.websphere.samples.daytrader.util.TradeConfig
+  -> com.ibm.websphere.samples.daytrader.util.TradeRunTimeModeLiteral
+  -> com.ibm.websphere.samples.daytrader.web.websocket.ActionDecoder
+  -> com.ibm.websphere.samples.daytrader.web.websocket.ActionMessage
+  -> com.ibm.websphere.samples.daytrader.web.websocket.QuotePriceChangeListEncoder
+
+com.ibm.websphere.samples.daytrader.web.websocket.QuotePriceChangeListEncoder
+  -> com.ibm.websphere.samples.daytrader.entities.QuoteDataBean

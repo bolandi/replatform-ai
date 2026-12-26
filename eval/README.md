@@ -1,0 +1,62 @@
+# Evaluation
+
+Each tool is run on the benchmark apps in [testbed/](../testbed/apps.txt), and what it finds is compared with answers checked by hand. The method is in [docs/evaluation-plan.md](../docs/evaluation-plan.md).
+
+## Run
+
+Needs Java 21 and Python 3.10 or later.
+
+```
+./mvnw -q package          # builds target/replatform.jar
+testbed/fetch.sh           # fetches the apps at their pinned commits
+eval/run.sh replatform jpetstore-6
+eval/run.sh replatform all
+```
+
+`eval/run.sh <tool> <app>` prints one line per app:
+
+```
+replatform jpetstore-6: classes: 25 links: 50 (1s) -> eval/results/replatform/jpetstore-6
+```
+
+## Layout
+
+| Path | Content | Committed |
+|---|---|---|
+| `truth/<app>/links.txt` | Links checked by hand from the source | yes |
+| `results/<tool>/<app>/links.txt` | Links the tool found | yes |
+| `results/<tool>/<app>/unresolved.txt` | What the tool could not follow, when it reports that | yes |
+| `results/<tool>/<app>/run.txt` | Tool version, app commit, counts | yes |
+| `results/<tool>/<app>/raw/` | The tool's own output and log | no |
+| `tools/<tool>.sh` | How to run one tool | yes |
+| `links.py` | Reads and writes link files | yes |
+| `tests/` | Tests for the scripts above, run in CI | yes |
+
+Results are committed so that changes in what a tool finds show up in review. Every file in them is sorted and has no timestamps, so a rerun on the same code changes nothing.
+
+## Link files
+
+One block per class: the class name on its own line, then one line per other app class it uses. Lines starting with `#` are comments.
+
+```
+org.mybatis.jpetstore.service.AccountService
+  -> org.mybatis.jpetstore.domain.Account
+  -> org.mybatis.jpetstore.mapper.AccountMapper
+```
+
+- A link means "uses", whatever the kind (call, field, parameter, inheritance, injection). Each pair is listed once.
+- Only app classes count. JDK and library classes are left out.
+- Nested classes count as their top-level class.
+- Every class is listed, also the ones with no links.
+- Names are fully qualified, or simple (`Account`) when the simple name is unique in the app. The answer keys use simple names to keep them readable.
+
+## Adding a tool
+
+Add `tools/<name>.sh` and make it executable. `run.sh` calls it two ways:
+
+```
+tools/<name>.sh --version                      # print one line
+tools/<name>.sh <app-dir> <out-dir> <app-name> # write <out-dir>/links.txt
+```
+
+Write anything else the tool produces to `<out-dir>/raw/`. Exit non-zero on failure; `run.sh` then shows the end of the log. See [tools/replatform.sh](tools/replatform.sh).
