@@ -16,7 +16,7 @@ source code ──scan──► map.json ──map──► map.html
 
 | Command | Reads | Writes | LLM |
 |---|---|---|---|
-| `scan` | Java source, optional library jars | `map.json` | no |
+| `scan` | Java source | `map.json` | no |
 | `map` | `map.json` | `map.html`, one offline page | no |
 | `pick` | `map.json` | `candidates.md`: modules ranked safest first, with the facts behind each rank | optional |
 | `lock` | `map.json`, a module, the app | JUnit tests that pass on the unchanged code, and their scores | optional |

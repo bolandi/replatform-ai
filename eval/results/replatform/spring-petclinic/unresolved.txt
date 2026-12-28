@@ -1,0 +1,2 @@
+# in	reason	symbol
+org.springframework.samples.petclinic.system.CacheConfiguration	unknown-receiver	cm.createCache(...)
