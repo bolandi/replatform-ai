@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -42,12 +44,17 @@ Account
         with self.assertRaisesRegex(links.LinkFileError, ":1: expected a class name"):
             links.parse("Order Service\n")
 
-    def test_every_answer_key_parses(self):
+    def test_every_answer_key_parses_and_lists_every_class_it_links_to(self):
         files = sorted(TRUTH.glob("*/links.txt"))
         self.assertTrue(files, "no answer keys found")
         for path in files:
             with self.subTest(path=path.parent.name):
-                self.assertGreater(links.count(links.read(path)), 0)
+                key = links.read(path)
+                self.assertGreater(links.count(key), 0)
+                self.assertEqual(set(), links.unlisted_targets(key))
+
+    def test_unlisted_targets(self):
+        self.assertEqual({"C"}, links.unlisted_targets(links.parse("A\n  -> B\n  -> C\nB\n")))
 
 
 class FormatTest(unittest.TestCase):
@@ -123,7 +130,10 @@ class FromMapTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             map_file = Path(tmp) / "map.json"
             map_file.write_text("{not json", encoding="utf-8")
-            self.assertEqual(1, links.main(["from-map", str(map_file), tmp]))
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(1, links.main(["from-map", str(map_file), tmp]))
+            self.assertTrue(err.getvalue().startswith("links.py: "))
 
 
 if __name__ == "__main__":

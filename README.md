@@ -43,11 +43,14 @@ testbed/fetch.sh
 testbed/build.sh
 ```
 
-To run a tool on the benchmark apps and write its results to `eval/results/` (see [eval/README.md](eval/README.md)):
+To run a tool on the benchmark apps, write its results to `eval/results/`, and score them against the hand-checked answers (see [eval/README.md](eval/README.md)):
 
 ```
 eval/run.sh replatform all
+eval/score.py
 ```
+
+Current scores: [eval/results/scores.md](eval/results/scores.md).
 
 ## Docs
 

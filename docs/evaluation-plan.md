@@ -26,7 +26,7 @@ Fetched at pinned commits by `testbed/fetch.sh`.
 | App | Role |
 |---|---|
 | JPetStore | Main target: every step is measured on it, with answers checked by hand |
-| Spring PetClinic | Second app, to see whether results hold on modern code |
+| Spring PetClinic | Second app, to see whether results hold on modern code, with links checked by hand |
 | DayTrader | Larger and harder: Java EE, with wiring a parser cannot see (JNDI, XML) |
 | Plants by WebSphere | Extra, if time allows |
 
@@ -43,12 +43,12 @@ JPetStore, DayTrader and Plants by WebSphere are also used in the [Mono2Micro pa
 
 ### Map
 
-A link is one type depending on another: from, to, and kind (calls, extends, implements, uses-type, injects).
+A link is one class using another: from and to. Our scanner also records the kind (calls, extends, implements, uses-type, injects) and a count, but jdeps reports neither, and the answer keys leave them out, so every tool is scored on from and to only.
 
 - **Precision:** of the links a tool reports, how many are real.
 - **Recall:** of the real links, how many the tool reports.
 
-jdeps reads compiled classes and does not report the kind of link or call counts. The two are therefore compared on from and to only; kinds and counts are scored for our scanner alone. Test code is left out. Links that cannot be resolved are counted and listed. If jdeps does as well as our scanner, we use jdeps.
+Test code is left out. Nested classes count as their top-level class. Links that cannot be resolved are counted and listed. If jdeps does as well as our scanner, we use jdeps.
 
 ### Pick
 
@@ -69,14 +69,14 @@ The same recorded requests go to the old and the moved version, starting from th
 
 ## Where the known answers come from
 
-- **Links:** written by hand from the source for JPetStore, before looking at any tool's output. Where a tool disagrees, the source is checked again and any correction is recorded.
+- **Links:** written by hand from the source for JPetStore and Spring PetClinic. Where a tool disagrees, the source is checked again and any correction is recorded in the answer key's notes.
 - **Reference split:** taken from a published paper if one covers our version of the app. Otherwise written by hand, with reasons, before running any split.
 
 Answers are stored in `eval/truth/`.
 
 ## How it runs
 
-`eval/run.sh <tool> <app>` writes to `eval/results/<tool>/<app>/`, and `eval/score` compares that with `eval/truth/`. Tool versions and settings are recorded with each result.
+`eval/run.sh <tool> <app>` writes to `eval/results/<tool>/<app>/`, and `eval/score.py` compares that with `eval/truth/` and writes `eval/results/scores.md`. Tool versions and settings are recorded with each result. See [eval/README.md](../eval/README.md).
 
 ## Limits
 
