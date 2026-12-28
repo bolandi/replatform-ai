@@ -1,0 +1,116 @@
+# Spring PetClinic links, checked by hand from the source.
+# App: https://github.com/spring-projects/spring-petclinic at 1a87d2987d2cb7bd4247859db286b068cad1c40c
+# Package prefix: org.springframework.samples.petclinic
+#
+# Format: one line per PetClinic class it uses: "-> Target"
+# Each target once. Skip Java, Spring and other library classes.
+# Leave a class empty if it uses no other PetClinic class.
+#
+# Notes:
+# - Every link here has the target's name written in the class. None shows only
+#   through method calls.
+# - A call to an inherited method counts toward the class it is called on:
+#   owner.getId() is a use of Owner, not of BaseEntity.
+# - PetValidator does not use PetType: pet.getType() is only compared with null.
+# - Names inside strings do not count, such as "FROM PetType" in the query in
+#   PetTypeRepository. PetTypeRepository -> PetType comes from JpaRepository<PetType, Integer>.
+
+## petclinic
+
+PetClinicApplication
+  -> PetClinicRuntimeHints
+
+PetClinicRuntimeHints
+  -> BaseEntity
+  -> Person
+  -> Vet
+
+## model
+
+BaseEntity
+
+NamedEntity
+  -> BaseEntity
+
+Person
+  -> BaseEntity
+
+## owner
+
+Owner
+  -> Person
+  -> Pet
+  -> Visit
+
+OwnerController
+  -> Owner
+  -> OwnerRepository
+
+OwnerRepository
+  -> Owner
+
+Pet
+  -> NamedEntity
+  -> PetType
+  -> Visit
+
+PetController
+  -> Owner
+  -> OwnerRepository
+  -> Pet
+  -> PetType
+  -> PetTypeRepository
+  -> PetValidator
+
+PetType
+  -> NamedEntity
+
+PetTypeFormatter
+  -> PetType
+  -> PetTypeRepository
+
+PetTypeRepository
+  -> PetType
+
+PetValidator
+  -> Pet
+
+Visit
+  -> BaseEntity
+
+VisitController
+  -> Owner
+  -> OwnerRepository
+  -> Pet
+  -> Visit
+
+## system
+
+CacheConfiguration
+
+CrashController
+
+WebConfiguration
+
+WelcomeController
+
+## vet
+
+Specialty
+  -> NamedEntity
+
+Vet
+  -> NamedEntity
+  -> Person
+  -> Specialty
+
+VetController
+  -> Vet
+  -> VetRepository
+  -> Vets
+
+VetRepository
+  -> Vet
+
+Vets
+  -> Vet
