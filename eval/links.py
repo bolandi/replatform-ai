@@ -92,9 +92,19 @@ def count(links: dict[str, set[str]]) -> int:
     return sum(len(targets) for targets in links.values())
 
 
+def pairs(links: dict[str, set[str]]) -> set[tuple[str, str]]:
+    """Every link as a (from, to) pair."""
+    return {(name, target) for name, targets in links.items() for target in targets}
+
+
+def names(links: dict[str, set[str]]) -> set[str]:
+    """Every class the file mentions: the listed classes and the targets of their links."""
+    return set(links) | {target for _, target in pairs(links)}
+
+
 def unlisted_targets(links: dict[str, set[str]]) -> set[str]:
     """Targets that are not listed as a class, which a complete link file does not have."""
-    return {target for targets in links.values() for target in targets} - links.keys()
+    return names(links) - links.keys()
 
 
 def from_map(app_map: dict) -> tuple[dict[str, set[str]], list[str]]:

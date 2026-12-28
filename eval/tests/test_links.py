@@ -53,6 +53,11 @@ Account
                 self.assertGreater(links.count(key), 0)
                 self.assertEqual(set(), links.unlisted_targets(key))
 
+    def test_pairs_and_names(self):
+        data = links.parse("A\n  -> B\n  -> C\nB\n")
+        self.assertEqual({("A", "B"), ("A", "C")}, links.pairs(data))
+        self.assertEqual({"A", "B", "C"}, links.names(data))
+
     def test_unlisted_targets(self):
         self.assertEqual({"C"}, links.unlisted_targets(links.parse("A\n  -> B\n  -> C\nB\n")))
 

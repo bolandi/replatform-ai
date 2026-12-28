@@ -63,6 +63,11 @@ class Score:
         return self.found_classes - self.truth_classes
 
     @property
+    def names(self) -> frozenset[str]:
+        """Every class either side mentions."""
+        return self.truth_classes | self.found_classes | {c for pair in self.truth | self.found for c in pair}
+
+    @property
     def precision(self) -> float | None:
         return len(self.correct) / len(self.found) if self.found else None
 
@@ -98,12 +103,10 @@ def full_names(names: set[str]) -> dict[str, str]:
 
 
 def score(truth: dict[str, set[str]], found: dict[str, set[str]]) -> Score:
-    names = set(truth) | set(found)
-    names |= {t for targets in (*truth.values(), *found.values()) for t in targets}
-    full = full_names(names)
+    full = full_names(links.names(truth) | links.names(found))
 
     def pairs(ls: dict[str, set[str]]) -> frozenset[Pair]:
-        return frozenset((full[a], full[b]) for a, targets in ls.items() for b in targets)
+        return frozenset((full[a], full[b]) for a, b in links.pairs(ls))
 
     return Score(
         truth=pairs(truth),
@@ -128,8 +131,7 @@ def differences(s: Score, skip_empty: bool = False) -> list[str]:
 
     The class headings appear only when they have entries; the link headings too with skip_empty.
     """
-    names = short_names(set(s.truth_classes | s.found_classes)
-                        | {c for pair in s.truth | s.found for c in pair})
+    names = short_names(set(s.names))
     sections = [
         ("missed", "in the answer key, not found", [f"{names[a]} -> {names[b]}" for a, b in s.missed], skip_empty),
         ("extra", "found, not in the answer key", [f"{names[a]} -> {names[b]}" for a, b in s.extra], skip_empty),
