@@ -1,0 +1,5 @@
+tool: jdeps 21.0.6
+app: sample.plantsbywebsphere
+commit: bf5f18b0ba120dfe68a91d7e181c06e32ed6f3c4
+classes: 36
+links: 102

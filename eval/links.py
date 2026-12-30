@@ -19,6 +19,8 @@ Commands:
 
     links.py from-map <map.json> <out-dir> [--header TEXT]
         Writes links.txt and unresolved.txt from a map.json written by scan.
+    links.py from-jdeps <jdeps.txt> <classes-dir> <out-dir> [--header TEXT]
+        Writes links.txt from the output of "jdeps -verbose:class" on classes-dir.
     links.py summary <links.txt>
         Prints the number of classes and links.
 """
@@ -27,10 +29,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 ARROW = "->"
+
+# "   a.b.Cart    -> a.b.Item    classes": one dependency of one class, then where jdeps found the target.
+JDEPS_LINE = re.compile(r"^\s+(\S+)\s+->\s+(\S+)(?:\s+.*)?$")
 
 
 class LinkFileError(ValueError):
@@ -121,13 +127,59 @@ def from_map(app_map: dict) -> tuple[dict[str, set[str]], list[str]]:
     return links, unresolved
 
 
+def top_level(name: str) -> str:
+    """The top-level class of a binary class name: a.Outer for a.Outer$Inner and a.Outer$1."""
+    return name.split("$", 1)[0]
+
+
+def classes_in(classes_dir: Path) -> set[str]:
+    """The top-level classes compiled into a folder, by their full names. package-info is not a class."""
+    if not classes_dir.is_dir():
+        raise LinkFileError(f"not a folder of compiled classes: {classes_dir}")
+    found = set()
+    for path in classes_dir.rglob("*.class"):
+        parts = path.relative_to(classes_dir).with_suffix("").parts
+        if parts[-1] not in ("package-info", "module-info"):
+            found.add(top_level(".".join(parts)))
+    return found
+
+
+def from_jdeps(text: str, classes: set[str]) -> dict[str, set[str]]:
+    """Links between the given app classes, from the output of "jdeps -verbose:class".
+
+    Nested, anonymous and local classes count as their top-level class. Links to classes
+    outside the app, and from a class to itself, are left out.
+    """
+    links: dict[str, set[str]] = {name: set() for name in classes}
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not line.startswith(" "):
+            continue  # a summary line, such as "classes -> java.base"
+        match = JDEPS_LINE.match(line)
+        if not match:
+            raise LinkFileError(f"jdeps output line {number}: expected 'Class -> Class': {line!r}")
+        source, target = top_level(match[1]), top_level(match[2])
+        if source in links and target in links and source != target:
+            links[source].add(target)
+    return links
+
+
+def _write_links(out_dir: str, links: dict[str, set[str]], header_text: str | None) -> Path:
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "links.txt").write_text(format_links(links, [header_text] if header_text else []), encoding="utf-8")
+    return out
+
+
+def _from_jdeps_command(args: argparse.Namespace) -> int:
+    text = Path(args.jdeps).read_text(encoding="utf-8")
+    _write_links(args.out_dir, from_jdeps(text, classes_in(Path(args.classes_dir))), args.header)
+    return 0
+
+
 def _from_map_command(args: argparse.Namespace) -> int:
     app_map = json.loads(Path(args.map).read_text(encoding="utf-8"))
     links, unresolved = from_map(app_map)
-    out = Path(args.out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    header = [args.header] if args.header else []
-    (out / "links.txt").write_text(format_links(links, header), encoding="utf-8")
+    out = _write_links(args.out_dir, links, args.header)
     text = "# in\treason\tsymbol\n" + "".join(line + "\n" for line in unresolved)
     (out / "unresolved.txt").write_text(text, encoding="utf-8")
     return 0
@@ -149,6 +201,13 @@ def main(argv: list[str] | None = None) -> int:
     convert.add_argument("out_dir")
     convert.add_argument("--header", help="comment line at the top of links.txt")
     convert.set_defaults(run=_from_map_command)
+
+    jdeps = commands.add_parser("from-jdeps", help='write links.txt from the output of "jdeps -verbose:class"')
+    jdeps.add_argument("jdeps")
+    jdeps.add_argument("classes_dir")
+    jdeps.add_argument("out_dir")
+    jdeps.add_argument("--header", help="comment line at the top of links.txt")
+    jdeps.set_defaults(run=_from_jdeps_command)
 
     summary = commands.add_parser("summary", help="print the number of classes and links")
     summary.add_argument("links")

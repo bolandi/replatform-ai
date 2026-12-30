@@ -47,6 +47,7 @@ To run a tool on the benchmark apps, write its results to `eval/results/`, and s
 
 ```
 eval/run.sh replatform all
+eval/run.sh jdeps all
 eval/score.py
 ```
 

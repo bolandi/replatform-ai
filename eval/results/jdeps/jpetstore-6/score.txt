@@ -1,0 +1,7 @@
+# Links found by jdeps 21.0.6 in jpetstore-6, compared with eval/truth/jpetstore-6/links.txt
+precision: 1.000 (50 of 50 links found are in the answer key)
+recall: 1.000 (50 of 50 links in the answer key were found)
+f1: 1.000
+
+missed (0): in the answer key, not found
+extra (0): found, not in the answer key
