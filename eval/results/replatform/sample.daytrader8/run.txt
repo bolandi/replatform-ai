@@ -3,4 +3,4 @@ app: sample.daytrader8
 commit: f511802ea3a250a6ef150a11d42896baff5290bf
 classes: 141
 links: 351
-unresolved: 1
+unresolved: 0
