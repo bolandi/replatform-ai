@@ -1,0 +1,9 @@
+# Links found by jdeps 21.0.6 in spring-petclinic, compared with eval/truth/spring-petclinic/links.txt
+precision: 0.975 (39 of 40 links found are in the answer key)
+recall: 0.975 (39 of 40 links in the answer key were found)
+f1: 0.975
+
+missed (1): in the answer key, not found
+  PetClinicApplication -> PetClinicRuntimeHints
+extra (1): found, not in the answer key
+  PetValidator -> PetType

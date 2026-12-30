@@ -141,5 +141,39 @@ class FromMapTest(unittest.TestCase):
             self.assertTrue(err.getvalue().startswith("links.py: "))
 
 
+class FromJdepsTest(unittest.TestCase):
+
+    OUTPUT = """classes -> java.base
+classes -> not found
+   p.Cart                                             -> java.lang.Object                                   java.base
+   p.Cart                                             -> p.Item                                             classes
+   p.Cart                                             -> p.Cart$Line                                        classes
+   p.Cart$Line                                        -> p.Price                                            classes
+   p.Cart$1                                           -> p.Item                                             classes
+   p.Item                                             -> org.lib.Thing                                      not found
+"""
+
+    def test_nested_classes_count_as_their_top_level_class(self):
+        found = links.from_jdeps(self.OUTPUT, {"p.Cart", "p.Item", "p.Price"})
+        self.assertEqual({"p.Cart": {"p.Item", "p.Price"}, "p.Item": set(), "p.Price": set()}, found)
+
+    def test_unexpected_line_is_an_error(self):
+        with self.assertRaisesRegex(links.LinkFileError, "jdeps output line 2"):
+            links.from_jdeps("classes -> java.base\n   p.Cart uses p.Item\n", {"p.Cart"})
+
+    def test_classes_in_a_folder_skip_package_info(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ["p/Cart.class", "p/Cart$Line.class", "p/Cart$1.class", "p/q/Item.class",
+                         "p/package-info.class", "Top.class", "p/notes.txt"]:
+                path = Path(tmp) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"")
+            self.assertEqual({"p.Cart", "p.q.Item", "Top"}, links.classes_in(Path(tmp)))
+
+    def test_missing_classes_folder_is_an_error(self):
+        with self.assertRaisesRegex(links.LinkFileError, "not a folder of compiled classes"):
+            links.classes_in(Path("/nonexistent/classes"))
+
+
 if __name__ == "__main__":
     unittest.main()

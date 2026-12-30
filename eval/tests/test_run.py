@@ -3,6 +3,7 @@
 import os
 import shutil
 import subprocess
+import textwrap
 import tempfile
 import unittest
 from pathlib import Path
@@ -78,6 +79,54 @@ class RunTest(unittest.TestCase):
         result = self.run_eval("replatform")
         self.assertEqual(2, result.returncode)
         self.assertIn("Usage: eval/run.sh <tool> <app|all>", result.stderr)
+
+
+@unittest.skipUnless(shutil.which("javac") and shutil.which("jdeps"), "needs a JDK on the PATH")
+class JdepsTest(unittest.TestCase):
+
+    SOURCES = {
+        "p/Cart.java": """
+            package p;
+            public class Cart {
+                private final java.util.List<Item> items = new java.util.ArrayList<>();
+                class Line { Price price; }
+            }
+        """,
+        "p/Item.java": "package p; public class Item { }",
+        "p/q/Price.java": "package p.q; public class Price { }",
+    }
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.app = self.tmp / "apps" / "shop"
+        self.results = self.tmp / "results"
+        src = self.app / "src" / "main" / "java"
+        for name, text in self.SOURCES.items():
+            path = src / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(textwrap.dedent(text).replace("Price price", "p.q.Price price"), encoding="utf-8")
+
+    def run_eval(self):
+        env = dict(os.environ, EVAL_APPS_DIR=str(self.app.parent), EVAL_RESULTS_DIR=str(self.results))
+        return subprocess.run([str(RUN), "jdeps", "shop"], env=env, capture_output=True, text=True, cwd=ROOT)
+
+    def test_links_from_compiled_classes_include_same_package_and_nested_classes(self):
+        sources = [str(p) for p in (self.app / "src").rglob("*.java")]
+        subprocess.run(["javac", "-d", str(self.app / "target" / "classes"), *sources], check=True)
+        result = self.run_eval()
+        self.assertEqual(0, result.returncode, result.stderr)
+        out = self.results / "jdeps" / "shop"
+        self.assertEqual({"p.Cart": {"p.Item", "p.q.Price"}, "p.Item": set(), "p.q.Price": set()},
+                         links.read(out / "links.txt"))
+        run = (out / "run.txt").read_text(encoding="utf-8")
+        self.assertRegex(run, r"tool: jdeps \d+")
+        self.assertNotIn("unresolved:", run)
+
+    def test_app_not_built_says_how_to_build_it(self):
+        result = self.run_eval()
+        self.assertEqual(1, result.returncode)
+        self.assertIn("Build the app first: testbed/build.sh shop", result.stderr)
 
 
 if __name__ == "__main__":
