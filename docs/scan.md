@@ -77,7 +77,7 @@ Nothing is dropped silently. Each entry names the type (or file) where it was fo
 | `wildcard-import` | A type name that may come from a library wildcard import; not checked |
 | `unknown-receiver` | A call on something whose type could not be worked out, so its target is unknown |
 | `unknown-method` | A call with no receiver that matches no method of the type, its outer types, its app supertypes or its static imports |
-| `reflection` | `Class.forName`, `Method.invoke` and similar: the target is chosen at run time |
+| `reflection` | `Class.forName`, `Method.invoke` and similar: the target is chosen at run time. Reported for calls on `Class`, `Method`, `Constructor`, `Field` and `Proxy`, and by method name alone when the type of the object is not known |
 
 ## Limits
 

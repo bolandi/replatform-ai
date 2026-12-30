@@ -152,6 +152,31 @@ class ScannerTest {
     }
 
     @Test
+    void reportsReflectionOnlyOnReflectionTypes(@TempDir Path dir) throws IOException {
+        write(dir, "a/Payment.java", "package a; public class Payment { String getMethod() { return null; } }");
+        Map<String, String> calls = Map.of(
+                "Invoke", "Object x(Object o, java.lang.reflect.Method m) throws Exception { return m.invoke(o); }",
+                "Find", "Object x(Object o) throws Exception { return o.getClass().getMethod(\"run\"); }",
+                "Make", "Object x() throws Exception { return Class.forName(\"a.Make\"); }",
+                "Trace", "Object x(javax.interceptor.InvocationContext ctx) { return ctx.getMethod().getName(); }",
+                "Pay", "Object x(Payment p) { return p.getMethod(); }",
+                "Charsets", "Object x() { return java.nio.charset.Charset.forName(\"UTF-8\"); }",
+                "Self", "Object x() { return invoke(); } Object invoke() { return null; }");
+        calls.forEach((name, body) -> {
+            try {
+                write(dir, "a/" + name + ".java", "package a; public class " + name + " { " + body + " }");
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
+        Set<String> reported = new Scanner(FIXED).scan(dir).unresolved().stream()
+                .filter(u -> u.reason().equals(Reasons.REFLECTION))
+                .map(Unresolved::in)
+                .collect(Collectors.toSet());
+        assertEquals(Set.of("a.Invoke", "a.Find", "a.Make"), reported);
+    }
+
+    @Test
     void reportsFilesThatDoNotParseAndDuplicateTypes(@TempDir Path dir) throws IOException {
         write(dir, "a/Bad.java", "package a; public class Bad { void x( }");
         write(dir, "a/One.java", "package a; public class One { }");

@@ -36,6 +36,10 @@ final class ClassScanner {
             "forName", "newInstance", "getMethod", "getDeclaredMethod", "getDeclaredConstructor",
             "getConstructor", "getField", "getDeclaredField", "invoke", "newProxyInstance");
 
+    private static final Set<String> REFLECTION_TYPES = Set.of(
+            "java.lang.Class", "java.lang.reflect.Method", "java.lang.reflect.Constructor",
+            "java.lang.reflect.Field", "java.lang.reflect.Proxy");
+
     private final Names names;
     private final Typer typer;
     private final TypeIndex index;
@@ -230,10 +234,11 @@ final class ClassScanner {
         return node.getAnnotations().stream().anyMatch(a -> INJECT_ANNOTATIONS.contains(a.getName().getIdentifier()));
     }
 
+    /** Calls that choose their target at run time, such as {@code Class.forName} and {@code Method.invoke}. */
     private void reflection(TypeDeclaration<?> decl, String id) {
         for (MethodCallExpr call : decl.findAll(MethodCallExpr.class)) {
             String name = call.getNameAsString();
-            if (!REFLECTION_METHODS.contains(name)) {
+            if (!REFLECTION_METHODS.contains(name) || !mayBeReflection(call)) {
                 continue;
             }
             String scope = call.getScope().map(Object::toString).orElse("");
@@ -247,5 +252,27 @@ final class ClassScanner {
                 problems.add(id, name + "(...)", Reasons.REFLECTION);
             }
         }
+    }
+
+    /**
+     * False when the call is known to go elsewhere: to an app method, or to a type other than Class, Method,
+     * Constructor, Field and Proxy. When the type of the object it is called on is not known, the name decides.
+     */
+    private boolean mayBeReflection(MethodCallExpr call) {
+        if (call.getScope().isEmpty()) {
+            return typer.unscoped(call).map(target -> target.appType() == null).orElse(true);
+        }
+        Optional<JType> receiver = typer.typeOf(call.getScope().get());
+        if (receiver.isEmpty() || receiver.get().equals(JType.OTHER)) {
+            return true;
+        }
+        JType r = receiver.get();
+        return !r.app() && r.dims() == 0 && isReflectionType(r.name());
+    }
+
+    private static boolean isReflectionType(String name) {
+        // A name without a package comes from a wildcard import, such as java.lang.reflect.*: compare simple names.
+        return name.contains(".") ? REFLECTION_TYPES.contains(name)
+                : REFLECTION_TYPES.stream().anyMatch(type -> type.endsWith("." + name));
     }
 }
