@@ -12,6 +12,10 @@
 # - A call to an inherited method counts toward the class it is called on:
 #   owner.getId() is a use of Owner, not of BaseEntity.
 # - PetValidator does not use PetType: pet.getType() is only compared with null.
+#   Checked again after jdeps reported this link from the compiled call.
+# - A class named in an annotation counts: PetClinicApplication -> PetClinicRuntimeHints
+#   comes from @ImportRuntimeHints(PetClinicRuntimeHints.class). Checked again after
+#   jdeps missed it.
 # - Names inside strings do not count, such as "FROM PetType" in the query in
 #   PetTypeRepository. PetTypeRepository -> PetType comes from JpaRepository<PetType, Integer>.
 

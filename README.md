@@ -61,6 +61,7 @@ Current scores: [eval/results/scores.md](eval/results/scores.md).
 - [Evaluation plan](docs/evaluation-plan.md)
 - [Architecture](docs/architecture.md)
 - [scan](docs/scan.md)
+- [Map results](docs/map-results.md)
 
 ## License
 
