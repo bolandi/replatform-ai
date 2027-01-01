@@ -27,7 +27,7 @@ replatform jpetstore-6: classes: 25 links: 50 (1s) -> eval/results/replatform/jp
 | Tool | Reads | Needs |
 |---|---|---|
 | `replatform` | The app's Java source | `./mvnw -q package` |
-| `jdeps` | The app's compiled classes in `target/classes` | `testbed/build.sh`; jdeps comes with the JDK |
+| `jdeps` | The app's compiled classes, in `target/classes` (Maven) or `build/classes/java/main` (Gradle) | `testbed/build.sh`; jdeps comes with the JDK |
 
 jdeps runs with `-verbose:class -filter:none`. Without `-filter:none` it leaves out links between classes of the same package: 11 of the 50 links in the JPetStore answer key, and 30 of the 40 in PetClinic's. It reports no unresolved symbols, so its results have no `unresolved.txt`.
 

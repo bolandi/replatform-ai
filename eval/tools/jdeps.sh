@@ -17,9 +17,16 @@ fi
 app_dir="$1"
 out="$2"
 app="$3"
-classes="$app_dir/target/classes"
-if [ ! -d "$classes" ]; then
-  echo "No compiled classes in $classes. Build the app first: testbed/build.sh $app" >&2
+# Maven writes classes to target/classes, Gradle to build/classes/java/main.
+classes=""
+for dir in "$app_dir/target/classes" "$app_dir/build/classes/java/main"; do
+  if [ -d "$dir" ]; then
+    classes="$dir"
+    break
+  fi
+done
+if [ -z "$classes" ]; then
+  echo "No compiled classes in $app_dir/target/classes or $app_dir/build/classes/java/main. Build the app first: testbed/build.sh $app" >&2
   exit 1
 fi
 # -filter:none keeps links between classes of the same package, which jdeps leaves out by default.

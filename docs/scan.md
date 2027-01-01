@@ -21,6 +21,8 @@ $ java -jar target/replatform.jar scan testbed/apps/jpetstore-6
 25 types in 5 packages, 97 links, 0 unresolved. Wrote map.json
 ```
 
+Every file is kept in memory during a scan. Apache OFBiz (1,094 types, about 360,000 lines) takes about 30 seconds and a 1.5 GB Java heap. Java's default heap is a quarter of the machine's memory; if a scan runs out of memory, give it more: `java -Xmx2g -jar target/replatform.jar scan ...`
+
 ## Output
 
 The fields of `map.json` are described in [architecture.md](architecture.md#mapjson). Lists are sorted, so two scans of the same code give the same file apart from `scannedAt`.
@@ -84,5 +86,6 @@ Nothing is dropped silently. Each entry names the type (or file) where it was fo
 - Wiring that lives outside Java is not seen: Spring XML, `web.xml`, JNDI lookups, MyBatis mapper XML. Java EE apps such as DayTrader rely on these.
 - Type parameters of app types are not followed: a method of `Repo<T>` that returns `T` is treated as returning a library type.
 - A lambda passed to an app method, or to a library method not listed above, has parameters of unknown type; calls on them are reported as `unknown-receiver`.
-- Overloaded methods are matched by name and number of arguments only.
+- Overloaded methods are matched by name and number of arguments only, so a call can take the return type of the wrong overload.
+- A field inherited from a library class is not known; calls on it are reported as `unknown-receiver`.
 - Database tables are not found yet; `tables` is not written.

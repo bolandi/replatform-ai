@@ -1,0 +1,5 @@
+tool: jdeps 21.0.6
+app: ofbiz-framework
+commit: 71067f24d15fb567b00af4dedba5b6a626d2051b
+classes: 1085
+links: 10372

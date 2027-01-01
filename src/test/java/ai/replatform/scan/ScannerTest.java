@@ -177,6 +177,105 @@ class ScannerTest {
     }
 
     @Test
+    void typesMultiCatchParametersByTheirClosestCommonClass(@TempDir Path dir) throws IOException {
+        write(dir, "a/Failure.java", "package a; public class Failure extends Exception { public String code() { return null; } }");
+        write(dir, "a/NotFound.java", "package a; public class NotFound extends Failure { }");
+        write(dir, "a/Denied.java", "package a; public class Denied extends Failure { }");
+        write(dir, "a/Lookup.java", """
+                package a;
+                public class Lookup {
+                    String find() {
+                        try { return load(); } catch (NotFound | Denied e) { return e.code(); }
+                    }
+                    String load() throws NotFound, Denied { return null; }
+                }
+                """);
+        write(dir, "a/Mixed.java", """
+                package a;
+                public class Mixed {
+                    String run() {
+                        try { throw new NotFound(); } catch (NotFound | IllegalStateException e) { return e.getMessage(); }
+                    }
+                }
+                """);
+        AppMap map = new Scanner(FIXED).scan(dir);
+        assertEquals(List.of(), map.unresolved());
+        assertTrue(map.edges().contains(new Edge("a.Lookup", "a.Failure", Edge.CALLS, 1)));
+        assertEquals(List.of(new Edge("a.Mixed", "a.NotFound", Edge.CALLS, 1)), map.edges().stream()
+                .filter(e -> e.from().equals("a.Mixed") && e.kind().equals(Edge.CALLS)).toList());
+    }
+
+    @Test
+    void doesNotReportVariablesOrInheritedTypesAsUnknownTypes(@TempDir Path dir) throws IOException {
+        write(dir, "a/Item.java", "package a; public class Item { boolean ok(String s) { return true; } }");
+        write(dir, "a/Filter.java", """
+                package a;
+                import java.util.List;
+                public class Filter {
+                    long count(List<String> all, Item item, String name) {
+                        return all.stream().filter(item::ok).filter(name::equals).count();
+                    }
+                }
+                """);
+        write(dir, "a/Pairs.java", """
+                package a;
+                import java.util.AbstractMap;
+                import java.util.Set;
+                public abstract class Pairs extends AbstractMap<String, String> {
+                    Set<Entry<String, String>> all() { return entrySet(); }
+                }
+                """);
+        write(dir, "a/Lost.java", "package a; public class Lost { Missing missing; }");
+        AppMap map = new Scanner(FIXED).scan(dir);
+        assertEquals(List.of(new Unresolved("a.Lost", "Missing", Reasons.UNKNOWN_TYPE)), map.unresolved());
+        assertTrue(map.edges().contains(new Edge("a.Filter", "a.Item", Edge.CALLS, 1)));
+    }
+
+    @Test
+    void findsFieldsOfAnonymousClasses(@TempDir Path dir) throws IOException {
+        write(dir, "a/Item.java", "package a; public class Item { int size() { return 1; } }");
+        write(dir, "a/Task.java", """
+                package a;
+                import java.util.Iterator;
+                import java.util.List;
+                public class Task {
+                    Runnable create() {
+                        return new Runnable() {
+                            private Item item = new Item();
+                            private Iterator<String> names = List.of("x").iterator();
+                            public void run() { item.size(); names.next(); }
+                        };
+                    }
+                }
+                """);
+        AppMap map = new Scanner(FIXED).scan(dir);
+        assertEquals(List.of(), map.unresolved());
+        assertTrue(map.edges().contains(new Edge("a.Task", "a.Item", Edge.CALLS, 2)));
+    }
+
+    @Test
+    void readsOldAndNewJavaSyntax(@TempDir Path dir) throws IOException {
+        write(dir, "a/Item.java", "package a; public class Item { int size() { return 1; } }");
+        write(dir, "a/Store.java", "package a; public class Store { Item first() { return null; } }");
+        write(dir, "a/Modern.java", """
+                package a;
+                public class Modern {
+                    int run(Store store, int kind) {
+                        var item = store.first();
+                        return switch (kind) {
+                            case 1 -> item.size();
+                            default -> { yield 0; }
+                        };
+                    }
+                }
+                """);
+        write(dir, "a/Old.java", "package a; public class Old { int x() { int _ = 1; int yield = _; return yield; } }");
+        AppMap map = new Scanner(FIXED).scan(dir);
+        assertEquals(List.of(), map.unresolved());
+        assertTrue(map.edges().contains(new Edge("a.Modern", "a.Item", Edge.CALLS, 1)));
+    }
+
+    @Test
     void reportsFilesThatDoNotParseAndDuplicateTypes(@TempDir Path dir) throws IOException {
         write(dir, "a/Bad.java", "package a; public class Bad { void x( }");
         write(dir, "a/One.java", "package a; public class One { }");

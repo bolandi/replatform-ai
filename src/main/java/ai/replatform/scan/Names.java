@@ -17,7 +17,6 @@ import com.github.javaparser.ast.type.WildcardType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -49,12 +48,18 @@ final class Names {
     Resolved resolve(String written, Node context) {
         int dot = written.indexOf('.');
         if (dot < 0) {
-            return resolveSimple(written, context, new HashSet<>());
+            Resolved r = resolveSimple(written, context, NodeSets.create());
+            // A type name found nowhere in the app, written in a type that has a library supertype, is a member type
+            // inherited from it, such as Entry in a class that implements Map.
+            if (r.kind() == Kind.UNKNOWN && context instanceof ClassOrInterfaceType && inheritsFromLibrary(context)) {
+                return new Resolved(Kind.LIBRARY, written);
+            }
+            return r;
         }
         String first = written.substring(0, dot);
         String rest = written.substring(dot);
         if (Character.isUpperCase(first.charAt(0))) {
-            Resolved head = resolveSimple(first, context, new HashSet<>());
+            Resolved head = resolveSimple(first, context, NodeSets.create());
             if (head.kind() == Kind.APP) {
                 String full = head.name() + rest;
                 return index.decl(full).isPresent() ? new Resolved(Kind.APP, full) : new Resolved(Kind.UNKNOWN, written);
@@ -136,7 +141,7 @@ final class Names {
         }
         for (ClassOrInterfaceType sup : supertypes(type)) {
             // A copy, so names looked up while resolving this supertype do not hide types from later lookups.
-            Resolved r = resolveSupertype(sup, new HashSet<>(visiting));
+            Resolved r = resolveSupertype(sup, NodeSets.copyOf(visiting));
             if (r.kind() == Kind.APP) {
                 TypeDeclaration<?> decl = index.decl(r.name()).orElse(null);
                 if (decl != null) {
@@ -155,6 +160,32 @@ final class Names {
         // Supertypes are resolved from outside the type, so its own member types do not shadow them.
         Node context = type.getParentNode().flatMap(Node::getParentNode).orElse(type);
         return written.contains(".") ? resolve(written, context) : resolveSimple(written, context, visiting);
+    }
+
+    private boolean inheritsFromLibrary(Node context) {
+        for (Node n = context; n != null; n = n.getParentNode().orElse(null)) {
+            if (n instanceof TypeDeclaration<?> type && hasLibrarySupertype(type, NodeSets.create())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean hasLibrarySupertype(TypeDeclaration<?> type, Set<TypeDeclaration<?>> visiting) {
+        if (!visiting.add(type)) {
+            return false;
+        }
+        for (ClassOrInterfaceType sup : supertypes(type)) {
+            Resolved r = resolveSupertype(sup, NodeSets.create());
+            if (r.kind() == Kind.LIBRARY || r.kind() == Kind.WILDCARD) {
+                return true;
+            }
+            TypeDeclaration<?> decl = r.kind() == Kind.APP ? index.decl(r.name()).orElse(null) : null;
+            if (decl != null && hasLibrarySupertype(decl, visiting)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Extended and implemented types of a declaration. */

@@ -4,7 +4,9 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.ImportDeclaration;
 import com.github.javaparser.ast.Node;
 import com.github.javaparser.ast.NodeList;
+import com.github.javaparser.ast.body.BodyDeclaration;
 import com.github.javaparser.ast.body.CallableDeclaration;
+import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.EnumDeclaration;
 import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
@@ -39,11 +41,16 @@ import com.github.javaparser.ast.stmt.Statement;
 import com.github.javaparser.ast.stmt.SwitchEntry;
 import com.github.javaparser.ast.stmt.TryStmt;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
+import com.github.javaparser.ast.type.ReferenceType;
+import com.github.javaparser.ast.type.UnionType;
 import com.github.javaparser.ast.type.UnknownType;
 import com.github.javaparser.ast.type.VarType;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -78,7 +85,9 @@ final class Typer {
 
     private final Names names;
     private final TypeIndex index;
-    private final Set<Node> inProgress = new HashSet<>();
+    private final Set<Node> inProgress = NodeSets.create();
+    /** Pattern variables of each method or type, found once: looked up for every name that is not a local. */
+    private final Map<Node, List<TypePatternExpr>> patterns = new IdentityHashMap<>();
 
     Typer(Names names) {
         this.names = names;
@@ -208,8 +217,12 @@ final class Typer {
             return Optional.empty();
         }
         if (n instanceof CatchClause c) {
-            return c.getParameter().getNameAsString().equals(name)
-                    ? Optional.of(names.type(c.getParameter().getType())) : Optional.empty();
+            Parameter p = c.getParameter();
+            if (!p.getNameAsString().equals(name)) {
+                return Optional.empty();
+            }
+            return Optional.of(p.getType() instanceof UnionType u
+                    ? commonSuperclass(u.getElements()) : names.type(p.getType()));
         }
         if (n instanceof ForStmt f) {
             for (Expression init : f.getInitialization()) {
@@ -242,6 +255,10 @@ final class Typer {
             }
             return Optional.empty();
         }
+        if (n instanceof ObjectCreationExpr o && o.getAnonymousClassBody().isPresent()
+                && o.getAnonymousClassBody().get().stream().anyMatch(member -> member == child)) {
+            return anonymousField(o, name);
+        }
         if (n instanceof TypeDeclaration<?> d) {
             String typeName = index.nameOf(d);
             if (typeName != null) {
@@ -249,6 +266,26 @@ final class Typer {
                 if (field != null) {
                     return Optional.of(field);
                 }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** A field declared in the body of an anonymous class, or inherited from the app type it extends. */
+    private Optional<Optional<JType>> anonymousField(ObjectCreationExpr creation, String name) {
+        for (BodyDeclaration<?> member : creation.getAnonymousClassBody().get()) {
+            if (member instanceof FieldDeclaration f) {
+                Optional<Optional<JType>> found = declarator(f.getVariables(), name);
+                if (found.isPresent()) {
+                    return found;
+                }
+            }
+        }
+        Optional<JType> created = names.type(creation.getType());
+        if (created.isPresent() && created.get().isApp()) {
+            Optional<JType> field = field(created.get().name(), name);
+            if (field != null) {
+                return Optional.of(field);
             }
         }
         return Optional.empty();
@@ -295,6 +332,55 @@ final class Typer {
         return Optional.empty();
     }
 
+    /** True when a variable, parameter or field named {@code name} is visible at {@code use}. */
+    boolean declares(String name, Node use) {
+        Node child = use;
+        for (Node n = use.getParentNode().orElse(null); n != null; child = n, n = n.getParentNode().orElse(null)) {
+            if (declaredIn(n, child, name).isPresent()) {
+                return true;
+            }
+        }
+        return patternVariable(name, use).isPresent();
+    }
+
+    /**
+     * The type of a multi-catch parameter, {@code catch (A | B e)}: the closest app class that every alternative
+     * extends, or not an app type when they meet only in a library class such as Exception.
+     */
+    private Optional<JType> commonSuperclass(NodeList<ReferenceType> alternatives) {
+        List<List<String>> chains = new ArrayList<>();
+        for (ReferenceType alternative : alternatives) {
+            Optional<JType> t = names.type(alternative);
+            if (t.isEmpty()) {
+                return Optional.empty();
+            }
+            if (!t.get().isApp()) {
+                return Optional.of(JType.OTHER);
+            }
+            chains.add(superclasses(t.get().name()));
+        }
+        for (String candidate : chains.get(0)) {
+            if (chains.stream().allMatch(chain -> chain.contains(candidate))) {
+                return Optional.of(JType.app(candidate, List.of()));
+            }
+        }
+        return Optional.of(JType.OTHER);
+    }
+
+    /** An app class and the app classes it extends, closest first. */
+    private List<String> superclasses(String start) {
+        List<String> chain = new ArrayList<>();
+        for (String name = start; name != null && !chain.contains(name); ) {
+            chain.add(name);
+            String next = null;
+            if (index.decl(name).orElse(null) instanceof ClassOrInterfaceDeclaration c && !c.getExtendedTypes().isEmpty()) {
+                next = names.type(c.getExtendedTypes().get(0)).filter(JType::isApp).map(JType::name).orElse(null);
+            }
+            name = next;
+        }
+        return chain;
+    }
+
     /** {@code x instanceof Foo f}: f is visible in the code that follows. Looked up in the whole method. */
     private Optional<JType> patternVariable(String name, Node use) {
         Node root = use;
@@ -304,7 +390,7 @@ final class Typer {
                 break;
             }
         }
-        return root.findAll(TypePatternExpr.class).stream()
+        return patterns.computeIfAbsent(root, r -> r.findAll(TypePatternExpr.class)).stream()
                 .filter(p -> p.getNameAsString().equals(name))
                 .findFirst()
                 .flatMap(p -> names.type(p.getType()));

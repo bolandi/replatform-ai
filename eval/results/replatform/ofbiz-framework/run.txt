@@ -1,0 +1,6 @@
+tool: replatform 0.1.0-SNAPSHOT
+app: ofbiz-framework
+commit: 71067f24d15fb567b00af4dedba5b6a626d2051b
+classes: 1094
+links: 10171
+unresolved: 141

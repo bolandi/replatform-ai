@@ -7,8 +7,10 @@ import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParseResult;
 import com.github.javaparser.ParserConfiguration;
 import com.github.javaparser.ParserConfiguration.LanguageLevel;
+import com.github.javaparser.Processor;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.TypeDeclaration;
+import com.github.javaparser.ast.validator.postprocessors.Java21PostProcessor;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -72,9 +74,9 @@ public final class Scanner {
     }
 
     private static List<ParsedType> parse(SourceFiles files, Problems problems) throws IOException {
-        JavaParser parser = new JavaParser(config(LanguageLevel.JAVA_21));
-        // Old code may use names that later Java versions reserve, such as "_".
-        JavaParser legacy = new JavaParser(config(LanguageLevel.JAVA_8));
+        JavaParser parser = new JavaParser(config(LanguageLevel.JAVA_21, true));
+        // A file that does not parse as Java 21 is tried as Java 8, where some later keywords are plain names.
+        JavaParser legacy = new JavaParser(config(LanguageLevel.JAVA_8, false));
         List<ParsedType> types = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (Path file : files.javaFiles()) {
@@ -106,8 +108,25 @@ public final class Scanner {
         return types;
     }
 
-    private static ParserConfiguration config(LanguageLevel level) {
-        return new ParserConfiguration().setLanguageLevel(level).setAttributeComments(false);
+    /**
+     * Parses at {@code level} without JavaParser's checks that the code follows that Java version's rules: the
+     * scanner is not a compiler, and the checks took most of the parse time. The one step kept, with
+     * {@code varTypes}, turns {@code var} into a var type. The other default steps are for comments, line endings,
+     * Unicode escapes and printing, none of which the scanner uses.
+     */
+    private static ParserConfiguration config(LanguageLevel level, boolean varTypes) {
+        ParserConfiguration config = new ParserConfiguration().setLanguageLevel(level).setAttributeComments(false);
+        config.getProcessors().clear();
+        if (varTypes) {
+            config.getProcessors().add(() -> new Processor() {
+                @Override
+                public void postProcess(ParseResult<? extends com.github.javaparser.ast.Node> result,
+                                        ParserConfiguration configuration) {
+                    new Java21PostProcessor().postProcess(result, configuration);
+                }
+            });
+        }
+        return config;
     }
 
     /** Reads UTF-8, falling back to ISO-8859-1 for older code saved in a legacy encoding. */
