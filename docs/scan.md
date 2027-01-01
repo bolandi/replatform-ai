@@ -21,7 +21,7 @@ $ java -jar target/replatform.jar scan testbed/apps/jpetstore-6
 25 types in 5 packages, 97 links, 0 unresolved. Wrote map.json
 ```
 
-Every file is kept in memory during a scan. Apache OFBiz (1,094 types, about 360,000 lines) takes about 30 seconds and a 1.5 GB Java heap. Java's default heap is a quarter of the machine's memory; if a scan runs out of memory, give it more: `java -Xmx2g -jar target/replatform.jar scan ...`
+Every file is kept in memory during a scan. Apache OFBiz (1,094 types, about 360,000 lines) takes about 10 seconds on an idle laptop and a 1.5 GB Java heap. Java's default heap is a quarter of the machine's memory; if a scan runs out of memory, give it more: `java -Xmx2g -jar target/replatform.jar scan ...`
 
 ## Output
 
