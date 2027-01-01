@@ -26,6 +26,8 @@ Needs Java 21.
 java -jar target/replatform.jar --help
 ```
 
+Or download `replatform.jar` from the [latest release](https://github.com/bolandi/replatform-ai/releases/latest).
+
 ## Use
 
 Scan an app's source into `map.json`:

@@ -57,10 +57,10 @@ All 16 differences were checked in the source. They have three causes, the two a
 |---|---|---|
 | Classes | 1,094 | 1,085 |
 | Links | 10,171 | 10,372 |
-| Time on a laptop | 25 to 35 seconds | 3 seconds, after a Gradle build of OFBiz |
+| Time on an idle laptop | about 10 seconds | about 1 second, after a Gradle build of OFBiz |
 | Memory (Java heap) | about 1.5 GB | |
 
-The first scan of OFBiz took 4.5 minutes. The fixes made with this check brought it to the time above, and let scan follow calls it reported as unresolved before: on multi-catch variables (`catch (A | B e)`), on fields of anonymous classes, and on variables used in method references (`name::equals`).
+The first scan of OFBiz took 4.5 minutes, measured while the laptop was busy; with the same load, the fixes made with this check brought it to 25 to 35 seconds. They also let scan follow calls it reported as unresolved before: on multi-catch variables (`catch (A | B e)`), on fields of anonymous classes, and on variables used in method references (`name::equals`).
 
 jdeps sees 9 classes fewer: OFBiz leaves their files out of its own build, mostly because they need payment and tax provider libraries it does not ship. scan reads them, and 10 of its unresolved entries come from them, such as `EntityQuery` used without an import.
 
