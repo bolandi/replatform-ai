@@ -49,6 +49,43 @@ All 16 differences were checked in the source. They have three causes, the two a
 - Local type argument: in DayTrader, MarketSummaryWebSocket -> QuoteDataBean, from `List<QuoteDataBean> list = ...`.
 - Return types: in DayTrader, AsyncOrder, AsyncScheduledOrder, DTBroker3MDB and TradeDirectDBUtils -> OrderDataBean (from `completeOrder(...)` and `buy(...)`), and TestServlet and TradeDirectDBUtils -> QuoteDataBean (from `createQuote(...)`). In Plants by WebSphere, AccountBean, Populate and ResetDBBean -> Order (from `createOrder(...)`), and Populate and ResetDBBean -> Customer (from `createCustomer(...)`).
 
+## A large app: Apache OFBiz
+
+[Apache OFBiz](https://github.com/apache/ofbiz-framework) is an open-source ERP (enterprise resource planning system) started in 2001. Release 24.09.09 has 1,094 types in 203 packages and about 360,000 lines of Java, against 141 types in DayTrader. It has no answer key, so it is not scored; it checks that scan works at this size.
+
+| | scan | jdeps |
+|---|---|---|
+| Classes | 1,094 | 1,085 |
+| Links | 10,171 | 10,372 |
+| Time on a laptop | 25 to 35 seconds | 3 seconds, after a Gradle build of OFBiz |
+| Memory (Java heap) | about 1.5 GB | |
+
+The first scan of OFBiz took 4.5 minutes. The fixes made with this check brought it to the time above, and let scan follow calls it reported as unresolved before: on multi-catch variables (`catch (A | B e)`), on fields of anonymous classes, and on variables used in method references (`name::equals`).
+
+jdeps sees 9 classes fewer: OFBiz leaves their files out of its own build, mostly because they need payment and tax provider libraries it does not ship. scan reads them, and 10 of its unresolved entries come from them, such as `EntityQuery` used without an import.
+
+On the 1,085 classes both tools see, they find 9,924 of the same links, 126 only scan finds and 448 only jdeps finds. Every difference was checked against the source:
+
+| Cause | Found by | Links |
+|---|---|---|
+| A class that appears only in the signature of a method or field the class uses, never written in it, such as `EntityOperator.EQUALS`, an `EntityComparisonOperator` | jdeps | 448 |
+| An annotation, such as `@ThreadSafe` | scan | 58 |
+| A call to an inherited method from inside the subclass: scan links it to the class that declares the method, compiled code names the subclass | scan | 53 |
+| A class named only in a local variable's type or a type argument, which compiled code does not keep | scan | 13 |
+| A wrong overload: `makeCondition(list, operator)` taken for `makeCondition(name, value)`, because overloads are matched by argument count only | scan | 2 |
+
+scan reports 141 entries it could not follow:
+
+| Reason | Entries | Cause |
+|---|---|---|
+| `reflection` | 98 | Calls such as `Class.forName` and `newInstance`: OFBiz loads many classes by name |
+| `unknown-receiver` | 30 | Calls on lambda parameters whose type is not known without library jars |
+| `unknown-receiver` | 10 | Calls in the files OFBiz leaves out of its build |
+| `unknown-receiver` | 2 | Calls on a field inherited from a library class |
+| `parse-error` | 1 | A code sample in the documentation folder, which is not complete Java |
+
+OFBiz defines its services, screens and requests in XML (1,051 XML files) and implements part of them in Groovy (474 scripts). Neither tool reads these, so the links above are only the ones written in Java.
+
 ## What each tool needs and gives
 
 | | scan | jdeps |
@@ -57,9 +94,9 @@ All 16 differences were checked in the source. They have three causes, the two a
 | Needs the app to build | No | Yes, with all its libraries |
 | Per link | Kind (calls, extends, implements, uses-type, injects) and count | Class pair only |
 | Roles (Spring, JPA, EJB, servlet and others) | Yes | No |
-| Reports what it could not follow | Yes: 1 entry on PetClinic (a call on a lambda parameter of unknown type), 0 on the other apps | No |
+| Reports what it could not follow | Yes: 1 entry on PetClinic (a call on a lambda parameter of unknown type), 0 on JPetStore, DayTrader and Plants by WebSphere, 141 on OFBiz | No |
 
-On class pairs alone, jdeps comes close: it differs on 2 of 40 links on PetClinic, and the differences on the other apps have the same causes. What scan adds is that it works without a build, and that it gives the kinds, counts, roles and unresolved entries that the later steps (pick, lock, prove) need.
+On class pairs alone, jdeps comes close: it differs on 2 of 40 links on PetClinic, and on the other apps most differences have the same causes. What scan adds is that it works without a build, and that it gives the kinds, counts, roles and unresolved entries that the later steps (pick, lock, prove) need.
 
 ## Limits
 

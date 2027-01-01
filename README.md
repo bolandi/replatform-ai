@@ -15,7 +15,7 @@ Mid-market companies run their core business on Java systems written 10 to 20 ye
 3. **Lock:** generate tests that record what that module does today.
 4. **Prove:** after the move, check the new service gives the same answers as the old code.
 
-Each step is measured on open-source benchmark apps (JPetStore, Spring PetClinic, DayTrader, Plants by WebSphere) and compared with existing tools.
+Each step is measured on open-source benchmark apps (JPetStore, Spring PetClinic, DayTrader, Plants by WebSphere, and Apache OFBiz for scale) and compared with existing tools.
 
 ## Build
 

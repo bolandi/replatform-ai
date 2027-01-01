@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the apps fetched by fetch.sh, without running their tests. Needs Java 21 and Maven.
+# Build the apps fetched by fetch.sh, without running their tests. Needs Java 21, and Maven for the
+# Maven apps. OFBiz builds with its own Gradle wrapper.
 #
 #   testbed/build.sh                  # all apps
 #   testbed/build.sh jpetstore-6      # only the named apps
@@ -18,6 +19,11 @@ build() {
       ;;
     sample.plantsbywebsphere)
       mvn -B -q -DskipTests package
+      ;;
+    ofbiz-framework)
+      # OFBiz keeps the Gradle wrapper jar out of its repository; its own script downloads and checks it.
+      sh gradle/init-gradle-wrapper.sh
+      ./gradlew -q --no-daemon classes
       ;;
     *)
       echo "No build known for $1" >&2

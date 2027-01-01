@@ -29,6 +29,7 @@ Fetched at pinned commits by `testbed/fetch.sh`.
 | Spring PetClinic | Second app, to see whether results hold on modern code, with links checked by hand |
 | DayTrader | Larger and harder: Java EE, with wiring a parser cannot see (JNDI, XML) |
 | Plants by WebSphere | Extra, if time allows |
+| Apache OFBiz | Scale check: a large ERP started in 2001, 1,094 types. Map only, not scored |
 
 JPetStore, DayTrader and Plants by WebSphere are also used in the [Mono2Micro paper](https://arxiv.org/abs/2107.09698).
 

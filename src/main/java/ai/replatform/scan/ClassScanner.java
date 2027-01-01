@@ -22,7 +22,6 @@ import com.github.javaparser.ast.nodeTypes.NodeWithAnnotations;
 import com.github.javaparser.ast.type.ClassOrInterfaceType;
 import com.github.javaparser.ast.type.Type;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -87,14 +86,14 @@ final class ClassScanner {
 
     /** Adds extends and implements links, for nested types too. Returns the written supertypes. */
     private Set<ClassOrInterfaceType> inheritance(TypeDeclaration<?> root, String id) {
-        Set<ClassOrInterfaceType> written = new HashSet<>();
+        Set<ClassOrInterfaceType> written = NodeSets.create();
         for (TypeDeclaration<?> decl : root.findAll(TypeDeclaration.class)) {
             List<ClassOrInterfaceType> extended = decl instanceof ClassOrInterfaceDeclaration c
                     ? c.getExtendedTypes() : List.of();
             boolean isInterface = decl instanceof ClassOrInterfaceDeclaration c && c.isInterface();
             for (ClassOrInterfaceType sup : Names.supertypes(decl)) {
                 written.add(sup);
-                boolean extendsLink = extended.contains(sup) || isInterface;
+                boolean extendsLink = isInterface || extended.stream().anyMatch(e -> e == sup);
                 appType(sup, id).ifPresent(to -> edges.add(id, to, extendsLink ? Edge.EXTENDS : Edge.IMPLEMENTS));
             }
         }
@@ -104,7 +103,7 @@ final class ClassScanner {
     /** Every app type named in the source, other than as a supertype or as the qualifier of another type name. */
     private void typeUses(TypeDeclaration<?> root, String id, Set<ClassOrInterfaceType> inheritance) {
         for (ClassOrInterfaceType type : root.findAll(ClassOrInterfaceType.class)) {
-            if (isQualifierOfAnotherType(type) || insideSupertype(type, inheritance)) {
+            if (isQualifierOfAnotherType(type) || insideSupertype(type, inheritance) || isVariableScope(type)) {
                 continue;
             }
             appType(type, id).ifPresent(to -> edges.add(id, to, Edge.USES_TYPE));
@@ -117,6 +116,17 @@ final class ClassScanner {
     private static boolean isQualifierOfAnotherType(ClassOrInterfaceType type) {
         return type.getParentNode().orElse(null) instanceof ClassOrInterfaceType parent
                 && parent.getScope().map(s -> s == type).orElse(false);
+    }
+
+    /**
+     * The {@code x} of a method reference {@code x::m} when x is a variable. JavaParser cannot tell a variable from a
+     * type there, and reads both as a type name.
+     */
+    private boolean isVariableScope(ClassOrInterfaceType type) {
+        return type.getScope().isEmpty() && type.getTypeArguments().isEmpty()
+                && type.getParentNode().orElse(null) instanceof TypeExpr t
+                && t.getParentNode().orElse(null) instanceof MethodReferenceExpr ref && ref.getScope() == t
+                && typer.declares(type.getNameAsString(), ref);
     }
 
     /** A supertype itself, or its qualifier; type arguments of a supertype (List&lt;Foo&gt;) still count as uses. */
@@ -178,8 +188,13 @@ final class ClassScanner {
             appType(creation.getType(), id).ifPresent(to -> edges.add(id, to, Edge.CALLS));
         }
         for (MethodReferenceExpr ref : decl.findAll(MethodReferenceExpr.class)) {
-            Optional<JType> target = ref.getScope() instanceof TypeExpr t ? names.type(t.getType())
-                    : typer.typeOf(ref.getScope());
+            Optional<JType> target;
+            if (ref.getScope() instanceof TypeExpr t) {
+                target = t.getType() instanceof ClassOrInterfaceType c && isVariableScope(c)
+                        ? typer.variable(c.getNameAsString(), ref) : names.type(t.getType());
+            } else {
+                target = typer.typeOf(ref.getScope());
+            }
             target.filter(JType::isApp).ifPresent(t -> edges.add(id, index.owner(t.name()), Edge.CALLS));
         }
         for (FieldAccessExpr access : decl.findAll(FieldAccessExpr.class)) {
